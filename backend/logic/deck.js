@@ -45,4 +45,4 @@ function deal(deck){
     }
 }
 
-export {createDeck as createDeck, shuffle as shuffleDeck, deal as dealDeck}
+export {createDeck, shuffle, deal}
