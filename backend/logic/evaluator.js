@@ -3,25 +3,25 @@
 function getWinningCard(table, trumpSuit, leadSuit){
     let sortedTable=table.slice(0);
     sortedTable.sort(function(a,b){
-        return b.value-a.value;
+        return b.card.value-a.card.value;
     });
     let possibleWinner=table[0];
-    for(let card of sortedTable){
-        if(card.suit==trumpSuit){
-            return card;
+    for(let entry of sortedTable){
+        if(entry.card.suit==trumpSuit){
+            return entry;
         }
-        if(card.suit==leadSuit && card.value>possibleWinner.value){
-            possibleWinner=card;
+        if(entry.card.suit==leadSuit && entry.card.value>possibleWinner.card.value){
+            possibleWinner=entry;
         }
 
     }
     return possibleWinner;
 }
 
-// console.log(getWinningCard([
-//     { suit:'Diamonds',label: 'A', value: 14 },
-//     { suit:'Spades',label: 'A', value: 14 },
-//     { suit:'Spades',label: 'K', value: 13 },
-//     { suit:'Diamonds',label: 'J', value: 11 },
-//     { suit:'Hearts',label: '7', value: 7 }
-// ],'Hearts','Diamonds'))
+console.log(getWinningCard([
+    { card:{suit:'Hearts',label: '8', value: 8},playerIndex:0 },
+    { card:{ suit:'Diamonds',label: 'A', value: 14 },playerIndex:2 },
+    { card:{ suit:'Hearts',label: '7', value: 7 },playerIndex:3 },
+    // ,{ suit:'Diamonds',label: 'J', value: 11 },
+    // { suit:'Hearts',label: '7', value: 7 }
+],'Diamonds','Hearts'))
