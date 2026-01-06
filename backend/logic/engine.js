@@ -1,8 +1,191 @@
 import {createDeck, shuffle, deal} from './deck.js';
-
+import {createGameState} from '../models/gameState.js'
 
 function startRound(gameState){
-    
+    if(!(gameState.phase=="LOBBY" || gameState.phase=="TRICK")){
+        return { success: false, message: "Invalid request" };
+    }
+    else{
+        gameState.phase="DEAL";
+        gameState.dealerIndex= gameState.dealerIndex==null ? 0: (gameState.dealerIndex+1)%5;
+        gameState.deck=shuffle(createDeck());
+        for(let player of gameState.players){
+            for(let i=0;i<5;i++){
+                player.hand.push(gameState.deck.pop())
+            }
+        }
+        gameState.revealedTrump=gameState.deck.pop();
+        gameState.trumpSuit=gameState.revealedTrump.suit;
+    }
+}
+
+function handleBid(gameState,playerIndex, isIn){
+    if(!(gameState.phase=="DEAL" || gameState.phase=="BID" ) || playerIndex!=gameState.currentPlayerIndex){
+        return { success: false, message: "Not your turn or wrong phase" };
+    }
+    else{
+        gameState.phase="BID";
+        if(canPlayerBidOut(gameState,playerIndex)){
+            gameState.players[playerIndex].isIn=isIn;
+        }
+        else{
+            gameState.players[playerIndex].isIn=true;
+        }
+        const allDecided=gameState.players.every(p=>p.isIn !=null);
+        if(allDecided){
+                gameState.phase="SWAP";
+                gameState.currentPlayerIndex = (gameState.dealerIndex + 1) % 5;
+                if (gameState.players[gameState.currentPlayerIndex].isIn == false) {
+                    moveToNextActivePlayer(gameState);
+                }
+        }
+        else{
+            gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % 5;
+        }
+            return { success: true };
+        
+    }
+}
+
+function moveToNextActivePlayer(gameState) {
+    gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % 5;
+    if (gameState.players[gameState.currentPlayerIndex].isIn === false) {
+        moveToNextActivePlayer(gameState); 
+    }
+}
+
+function canPlayerBidOut(gameState, playerIndex) {
+    const inCount = gameState.players.filter(p => p.isIn === true).length;
+    const playersRemaining = 5 - (gameState.players.filter(p => p.isIn !== null).length);
+
+    if(inCount + playersRemaining <= 2){
+        return false;
+    }
+    return true;
+}
+
+function handleSwaps(gameState,playerIndex,swapCards){
+    if(gameState.phase!="SWAP" || playerIndex!=gameState.currentPlayerIndex){
+        return { success: false, message: "Not your turn or wrong phase" };
+    }
+    if(gameState.deck.length<swapCards.length){
+        return { success: false, message: "Not enough cards left" };
+    }
+    else{
+        for(let index of swapCards){
+            gameState.players[gameState.currentPlayerIndex].hand[index]=gameState.deck.pop();
+        }
+        if(gameState.deck.length==0 || gameState.currentPlayerIndex==gameState.dealerIndex){
+            gameState.phase="DEALERSWAP";
+            return;
+        }
+        moveToNextActivePlayer(gameState);
+
+        
+    }
+
+}
+
+function handleDealerSwap(gameState,playerIndex,swapCard){
+    if(gameState.phase!="DEALERSWAP" || playerIndex!=gameState.dealerIndex){
+        return { success: false, message: "Not your turn or wrong phase" };
+    }
+    gameState.players[dealerIndex].hand[index]=gameState.revealedTrump;
+    gameState.phase="TRICK";
+    moveToNextActivePlayer(gameState);
+}
+
+
+function handlePlayCard(playerIndex,cardIndex,gameState){
+    const player=gameState.players[playerIndex];
+    const card = player.hand[cardIndex]
+    let success=false;
+    let message='';
+    let systemMessage='Trick in progress';
+    if(gameState.phase!="TRICK" || playerIndex!=gameState.currentPlayerIndex){
+        return { success, message: "Not your turn or wrong phase" };
+    }
+    if(gameState.table.length==0){
+        gameState.table.push({card,playerIndex });
+        player.hand.splice(cardIndex,1);
+        success=true;
+        message="Card placed successfully";
+    }
+    else{
+        if(isValidMove(card,playerIndex,gameState)){
+            gameState.table.push({card,playerIndex });
+            player.hand.splice(cardIndex,1);
+            success=true;
+            message="Card placed successfully";
+        }
+        else{
+            success=false;
+            message="Card not allowed, play another card";
+            return {success,message,systemMessage};
+        }
+    }
+
+    if(gameState.table.length==gameState.players.filter(p => p.isIn).length){
+        gameState.phase="CLEANUP";
+        systemMessage='Trick completed'
+        handleTrick(gameState);
+    }
+    else{
+        moveToNextActivePlayer(gameState);
+    }
+    return {success,message,systemMessage};
+    //accept a single card from a single player and add it to the table.
+    //make sure to enforce rules
+    //also add a helper to check if the move is valid 
+}
+
+function isValidMove(playerCard,playerIndex,gameState){
+    const leadingCard=gameState.table[0].card;
+    const player=gameState.players[playerIndex];
+    let validity=false;
+    const playerTrumpCards=player.hand.filter(card =>{if (card.suit==gameState.trumpSuit) return true;});
+
+    if(leadingCard.suit==gameState.trumpSuit){
+        if(playerTrumpCards.length==0){
+            validity=true;
+        }
+        else{
+            //could just check playerCard's suit if its trump but idk
+            const exists = playerTrumpCards.some(trumpCard => 
+                trumpCard.value === playerCard.value && 
+                trumpCard.suit === playerCard.suit
+            );
+            if(exists) validity =true;
+        }
+    }
+    else{
+        const playerLeadSuitCards=player.hand.filter(card =>{if (card.suit==leadingCard.suit) return true;});
+        if(playerLeadSuitCards.length==0){
+            if(playerTrumpCards.length==0){
+            validity=true;
+            }
+            else{
+                const exists = playerTrumpCards.some(trumpCard => 
+                    trumpCard.value === playerCard.value && 
+                    trumpCard.suit === playerCard.suit
+                );
+                if(exists) validity =true;
+            }
+        }
+        else{
+            const exists = playerLeadSuitCards.some(leadSuitCard => 
+                leadSuitCard.value === playerCard.value && 
+                leadSuitCard.suit === playerCard.suit
+            );
+            if(exists) validity =true;
+        }
+    }
+    return validity;
+}
+
+function handleTrick(gameState){
+    //after a trick is played, clean up and evaluate the winner, give out score points, and set 
+    //the starting player for the next. 
 }
 
 

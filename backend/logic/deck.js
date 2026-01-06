@@ -37,7 +37,7 @@ function deal(deck){
         playerHands.push(playerDeck);
     }
     const revealedTrump=deck[25];
-    const publicPile=deck.slice(26,deck.length-1);
+    const publicPile=deck.slice(26,deck.length);
     return dealtInfo ={
         playerHands,
         revealedTrump,
