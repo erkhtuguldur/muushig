@@ -5,7 +5,7 @@ function getWinningCard(table, trumpSuit, leadSuit){
     sortedTable.sort(function(a,b){
         return b.card.value-a.card.value;
     });
-    let possibleWinner=table[0];
+    let possibleWinner={ card:{suit:null,label: '0', value: 0},playerIndex:null };
     for(let entry of sortedTable){
         if(entry.card.suit==trumpSuit){
             return entry;
@@ -25,3 +25,5 @@ console.log(getWinningCard([
     // ,{ suit:'Diamonds',label: 'J', value: 11 },
     // { suit:'Hearts',label: '7', value: 7 }
 ],'Diamonds','Hearts'))
+
+export {getWinningCard};

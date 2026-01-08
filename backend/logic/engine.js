@@ -1,12 +1,17 @@
 import {createDeck, shuffle, deal} from './deck.js';
-import {createGameState} from '../models/gameState.js'
-
+import {createGameState} from '../models/gameState.js';
+import {getWinningCard} from './evaluator.js';
 function startRound(gameState){
-    if(!(gameState.phase=="LOBBY" || gameState.phase=="TRICK")){
+    if(!(gameState.phase=="LOBBY" || gameState.phase=="ROUND_OVER")){
         return { success: false, message: "Invalid request" };
     }
     else{
         gameState.phase="DEAL";
+
+        for(let player of gameState.players){
+            player.isIn = null;
+            player.hand = [];
+        }
         gameState.dealerIndex= gameState.dealerIndex==null ? 0: (gameState.dealerIndex+1)%5;
         gameState.deck=shuffle(createDeck());
         for(let player of gameState.players){
@@ -16,6 +21,7 @@ function startRound(gameState){
         }
         gameState.revealedTrump=gameState.deck.pop();
         gameState.trumpSuit=gameState.revealedTrump.suit;
+        gameState.currentPlayerIndex = (gameState.dealerIndex + 1) % 5;
     }
 }
 
@@ -68,6 +74,9 @@ function handleSwaps(gameState,playerIndex,swapCards){
     if(gameState.phase!="SWAP" || playerIndex!=gameState.currentPlayerIndex){
         return { success: false, message: "Not your turn or wrong phase" };
     }
+    if(new Set(swapCards).size !== swapCards.length){
+        return { success: false, message: "Duplicate card indices not allowed" };
+    }
     if(gameState.deck.length<swapCards.length){
         return { success: false, message: "Not enough cards left" };
     }
@@ -77,10 +86,10 @@ function handleSwaps(gameState,playerIndex,swapCards){
         }
         if(gameState.deck.length==0 || gameState.currentPlayerIndex==gameState.dealerIndex){
             gameState.phase="DEALERSWAP";
-            return;
+            return { success: true, message: "Swap completed, moving to dealer swap" };
         }
         moveToNextActivePlayer(gameState);
-
+        return { success: true, message: "Cards swapped" };
         
     }
 
@@ -90,15 +99,19 @@ function handleDealerSwap(gameState,playerIndex,swapCard){
     if(gameState.phase!="DEALERSWAP" || playerIndex!=gameState.dealerIndex){
         return { success: false, message: "Not your turn or wrong phase" };
     }
-    gameState.players[dealerIndex].hand[index]=gameState.revealedTrump;
+    gameState.players[gameState.dealerIndex].hand[swapCard]=gameState.revealedTrump;
     gameState.phase="TRICK";
     moveToNextActivePlayer(gameState);
+    return { success: true, message: "Dealer swap completed" };
 }
 
 
 function handlePlayCard(playerIndex,cardIndex,gameState){
     const player=gameState.players[playerIndex];
     const card = player.hand[cardIndex]
+    if(!card || cardIndex < 0 || cardIndex >= player.hand.length){
+        return { success: false, message: "Invalid card index" };
+    }
     let success=false;
     let message='';
     let systemMessage='Trick in progress';
@@ -186,6 +199,51 @@ function isValidMove(playerCard,playerIndex,gameState){
 function handleTrick(gameState){
     //after a trick is played, clean up and evaluate the winner, give out score points, and set 
     //the starting player for the next. 
+    if(gameState.phase!=="CLEANUP"){
+        return { success: false, message: "Trick not over" };
+    }
+
+    const table =gameState.table
+    const trumpSuit=gameState.trumpSuit;
+    const leadSuit=gameState.table[0].card.suit;
+    const winnerCard = getWinningCard(table,trumpSuit,leadSuit);
+    //tricksWon
+    const trickWinner = gameState.players[winnerCard.playerIndex];
+    trickWinner.tricksWon++;
+
+    gameState.currentPlayerIndex=winnerCard.playerIndex;
+
+    gameState.table=[];
+
+    if(trickWinner.hand.length==0){
+        //distribute score, +5 for no tricks won
+        for(let player of gameState.players){
+            if(player.isIn){
+                player.tricksWon==0 ? player.score-=5 : player.score+=player.tricksWon;
+            }
+        }
+        if(!checkGameWinner(gameState)) {
+        gameState.phase = "ROUND_OVER";
+        for(let player of gameState.players){
+            player.tricksWon = 0;
+        }
+        
+    }
+    }
+    else {
+    gameState.phase = "TRICK";
+    }
+    return { success: true, message: "Trick processed" };
 }
 
+function checkGameWinner(gameState) {
+    for (let player of gameState.players) {
+        if (player.score >= 15) {
+            gameState.winner = player;
+            gameState.phase = "LOBBY";
+            return true;
+        }
+    }
+    return false;
+}
 

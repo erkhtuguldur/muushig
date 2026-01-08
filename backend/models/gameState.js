@@ -1,13 +1,15 @@
+import {Player} from '../logic/player.js'
 const createGameState=(playersData)=>{
     return {
         phase:"LOBBY",
-        players:playersData.map(p=>({id:p.id,index:p.index, name:p.name,hand:[],score:0})),
+        players:playersData.map(p=>(new Player(p.name, p.socketId, p.index,p.id))),
         table:[],
         deck:[],
         dealerIndex:null,
         currentPlayerIndex:null,
         revealedTrump:null,
-        trumpSuit:null
+        trumpSuit:null,
+        winner:null
     }
 }
 
