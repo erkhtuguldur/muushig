@@ -247,3 +247,5 @@ function checkGameWinner(gameState) {
     return false;
 }
 
+export { startRound, handleBid, handleSwaps, handleDealerSwap, handlePlayCard, handleTrick };
+

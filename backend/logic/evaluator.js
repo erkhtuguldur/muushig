@@ -18,12 +18,12 @@ function getWinningCard(table, trumpSuit, leadSuit){
     return possibleWinner;
 }
 
-console.log(getWinningCard([
-    { card:{suit:'Hearts',label: '8', value: 8},playerIndex:0 },
-    { card:{ suit:'Diamonds',label: 'A', value: 14 },playerIndex:2 },
-    { card:{ suit:'Hearts',label: '7', value: 7 },playerIndex:3 },
-    // ,{ suit:'Diamonds',label: 'J', value: 11 },
-    // { suit:'Hearts',label: '7', value: 7 }
-],'Diamonds','Hearts'))
+// console.log(getWinningCard([
+//     { card:{suit:'Hearts',label: '8', value: 8},playerIndex:0 },
+//     { card:{ suit:'Diamonds',label: 'A', value: 14 },playerIndex:2 },
+//     { card:{ suit:'Hearts',label: '7', value: 7 },playerIndex:3 },
+//     // ,{ suit:'Diamonds',label: 'J', value: 11 },
+//     // { suit:'Hearts',label: '7', value: 7 }
+// ],'Diamonds','Hearts'))
 
 export {getWinningCard};
