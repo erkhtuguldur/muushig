@@ -97,6 +97,60 @@ class RoomManager {
             }
         }
     }
+
+    handleAction(socketId, actionType, payload) {
+        const roomId = this.socketRoomMap.get(socketId);
+        if(!roomId) return { success: false, message: "Player not in a room" };
+        const room = this.getRoom(roomId);
+        if(!room) return { success: false, message: "Room not found" };
+        const player = room.gameState.players.find(p => p.socketId === socketId);
+        if(!player) return { success: false, message: "Player not found in room" };
+    
+        const playerIndex = player.index;
+
+        if(room.status === "LOBBY"){
+            if(actionType === "STARTGAME"){
+                if(playerIndex !== 0){
+                    return { success: false, message: "Only the host can start the game" };
+                }
+                if(room.gameState.players.length < 2){
+                    return { success: false, message: "Not enough players" };
+                }
+                
+                Engine.startRound(room.gameState);
+                room.status = "PLAYING";
+                return { success: true, newState: room.gameState, actionType };
+            }
+            return { success: false, message: "Game has not started yet" };
+        }
+        let result = { success: false, message: "Unknown action" };
+
+        switch(actionType) {
+            case "BID":
+                result = Engine.handleBid(room.gameState, playerIndex, payload.isIn);
+                break;
+                
+            case "SWAP": 
+                result = Engine.handleSwaps(room.gameState, playerIndex, payload.cards);
+                break;
+                
+            case 'DEALERSWAP': 
+                result = Engine.handleDealerSwap(room.gameState, playerIndex, payload.cardIndex);
+                break;
+                
+            case 'PLAYCARD':
+                result = Engine.handlePlayCard(playerIndex, payload.cardIndex, room.gameState);
+                break;
+                
+            default:
+                return { success: false, message: "Invalid action type" };
+        }
+        if(result.success) {
+            return { success: true, newState: room.gameState, actionType };
+        } else {
+            return { success: false, message: result.message };
+        }
+    }
 }   
 
 export const roomManager = new RoomManager();
