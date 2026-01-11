@@ -84,7 +84,12 @@ class RoomManager {
         } 
         else {
             //Implement logic to handle if player disconnects
-            //Probably will allow reconnect. 
+            //Probably will allow reconnect later
+             const player = room.gameState.players.find(p => p.socketId === socketId);
+                if(player) {
+                    player.isConnected = false;
+                    console.log(`${player.name} disconnected during game (seat reserved)`);
+                }
         }
         this.socketRoomMap.delete(socketId);
     }

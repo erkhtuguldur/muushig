@@ -135,8 +135,7 @@ function broadcastToRoom(roomId, gameState){
     
     for(let player of room.gameState.players){
         const socket = sockets.get(player.socketId);
-        
-        if(socket && socket.readyState === WebSocket.OPEN) {
+        if(player.isConnected && socket && socket.readyState === WebSocket.OPEN){
             const personalizedState = filterStateForPlayer(gameState, player.index);
             
             socket.send(JSON.stringify({

@@ -5,10 +5,10 @@ class Player {
         this.score=0;
         this.index=index;
         this.id=id;
-        this.status=null;
         this.tricksWon=0;
         this.hand=[];
         this.isIn=null;
+        this.isConnected=true;
     }
     updateScore(pointsScored){
         this.score=this.score+pointsScored;
