@@ -54,7 +54,12 @@ wss.on("connection", function connection(socket){
                     
                     if(joinResult.success) {
                         const room = roomManager.getRoom(joinRoomId);
-                        broadcastToRoom(joinRoomId, room.gameState);
+                        const joiningPlayer = room.gameState.players.find(p => p.socketId === socket._id);
+                            broadcastToRoom(joinRoomId, room.gameState, {
+                                type: 'PLAYER_JOINED',
+                                playerName: joiningPlayer.name,
+                                playerIndex: joiningPlayer.index
+                            });
                         
                         socket.send(JSON.stringify({ 
                             type: 'JOINED_ROOM', 
@@ -82,7 +87,14 @@ wss.on("connection", function connection(socket){
                     
                     if(actionResult.success) {
                         const roomId = roomManager.getRoomIdBySocket(socket._id);
-                        broadcastToRoom(roomId, actionResult.newState);
+                        const player = roomManager.getRoom(roomId).gameState.players.find(p => p.socketId === socket._id);
+
+                        broadcastToRoom(roomId, actionResult.newState, {
+                            type: actionType,
+                            playerName: player.name,
+                            playerIndex: player.index,
+                            data: actionData
+                        });
                         
                         socket.send(JSON.stringify({ 
                             type: 'ACTION_SUCCESS', 
@@ -123,14 +135,17 @@ wss.on("connection", function connection(socket){
 
             const updatedRoom = roomManager.getRoom(roomId);
             if(updatedRoom) {
-                broadcastToRoom(roomId, updatedRoom.gameState);
+                broadcastToRoom(roomId, updatedRoom.gameState, {
+                    type: 'PLAYER_DISCONNECTED',
+                    playerName: playerName
+                });
             }
         }
         sockets.delete(socket._id);
     });
 });
 
-function broadcastToRoom(roomId, gameState){
+function broadcastToRoom(roomId, gameState, lastAction = null){
     const room = roomManager.getRoom(roomId);
     
     for(let player of room.gameState.players){
@@ -140,7 +155,8 @@ function broadcastToRoom(roomId, gameState){
             
             socket.send(JSON.stringify({
                 type: 'STATE_UPDATE',
-                gameState: personalizedState
+                gameState: personalizedState,
+                lastAction: lastAction
             }));
         }
     }
@@ -153,6 +169,6 @@ function filterStateForPlayer(gameState,playerIndex){
             player.hand=[];
         }
     }
-    clientGameState.deck = [];
+    clientGameState.deck = new Array(clientGameState.deck.length).fill(null);
     return clientGameState;
 }
