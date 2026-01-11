@@ -133,10 +133,13 @@ class RoomManager {
 
         switch(actionType) {
             case "STARTROUND":
-                if(playerIndex !== 0){
-                    return { success: false, message: "Only the host can start a round" };
+                const nextDealer = room.gameState.dealerIndex === null ? 
+                    0: (room.gameState.dealerIndex + 1) % room.gameState.players.length;
+                
+                if(playerIndex !== nextDealer){
+                    return { success: false, message: "Only the next dealer can start a round" };
                 }
-                result=Engine.startRound(room.gameState);
+                result = Engine.startRound(room.gameState);
                 break;
             case "BID":
                 result = Engine.handleBid(room.gameState, playerIndex, payload.isIn);
