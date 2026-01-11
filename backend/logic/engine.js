@@ -12,7 +12,7 @@ function startRound(gameState){
             player.isIn = null;
             player.hand = [];
         }
-        gameState.dealerIndex= gameState.dealerIndex==null ? 0: (gameState.dealerIndex+1)%5;
+        gameState.dealerIndex= gameState.dealerIndex==null ? 0: (gameState.dealerIndex+1)%gameState.players.length;
         gameState.deck=shuffle(createDeck());
         for(let player of gameState.players){
             for(let i=0;i<5;i++){
@@ -21,7 +21,7 @@ function startRound(gameState){
         }
         gameState.revealedTrump=gameState.deck.pop();
         gameState.trumpSuit=gameState.revealedTrump.suit;
-        gameState.currentPlayerIndex = (gameState.dealerIndex + 1) % 5;
+        gameState.currentPlayerIndex = (gameState.dealerIndex + 1) % gameState.players.length;
     }
 }
 
@@ -40,13 +40,13 @@ function handleBid(gameState,playerIndex, isIn){
         const allDecided=gameState.players.every(p=>p.isIn !=null);
         if(allDecided){
                 gameState.phase="SWAP";
-                gameState.currentPlayerIndex = (gameState.dealerIndex + 1) % 5;
+                gameState.currentPlayerIndex = (gameState.dealerIndex + 1) % gameState.players.length;
                 if (gameState.players[gameState.currentPlayerIndex].isIn == false) {
                     moveToNextActivePlayer(gameState);
                 }
         }
         else{
-            gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % 5;
+            gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
         }
             return { success: true };
         
@@ -54,7 +54,7 @@ function handleBid(gameState,playerIndex, isIn){
 }
 
 function moveToNextActivePlayer(gameState) {
-    gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % 5;
+    gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
     if (gameState.players[gameState.currentPlayerIndex].isIn === false) {
         moveToNextActivePlayer(gameState); 
     }
@@ -62,7 +62,7 @@ function moveToNextActivePlayer(gameState) {
 
 function canPlayerBidOut(gameState, playerIndex) {
     const inCount = gameState.players.filter(p => p.isIn === true).length;
-    const playersRemaining = 5 - (gameState.players.filter(p => p.isIn !== null).length);
+    const playersRemaining = gameState.players.length - (gameState.players.filter(p => p.isIn !== null).length);
 
     if(inCount + playersRemaining <= 2){
         return false;

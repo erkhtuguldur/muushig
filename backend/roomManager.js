@@ -1,5 +1,6 @@
 import { createGameState } from './models/gameState.js';
 import * as Engine from './logic/engine.js';
+import { Player } from './logic/player.js';
 import * as crypto from "node:crypto";
 
 
@@ -34,7 +35,7 @@ class RoomManager {
         }   
         const room=this.getRoom(roomId);
         if(room.gameState.players.length>=5){
-            return {success:false, message:"Room full"};
+            return {success:false, message:"Room full (max 5 players)"};
         }
         else if(!room.status=="LOBBY"){
             return {success:false, message:"Can't join the room while a game is active"};
