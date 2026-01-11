@@ -11,7 +11,7 @@ class RoomManager {
         this.socketRoomMap = new Map();
     }
     createRoom(hostName,socketId){
-        const roomId = crypto.randomBytes(2).toString('hex');
+        const roomId = crypto.randomBytes(8).toString('hex');
         const hostPlayer={
             id:1,
             name:hostName,
