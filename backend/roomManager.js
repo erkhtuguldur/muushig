@@ -132,6 +132,12 @@ class RoomManager {
         let result = { success: false, message: "Unknown action" };
 
         switch(actionType) {
+            case "STARTROUND":
+                if(playerIndex !== 0){
+                    return { success: false, message: "Only the host can start a round" };
+                }
+                result=Engine.startRound(room.gameState);
+                break;
             case "BID":
                 result = Engine.handleBid(room.gameState, playerIndex, payload.isIn);
                 break;

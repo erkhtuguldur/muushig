@@ -22,6 +22,7 @@ function startRound(gameState){
         gameState.revealedTrump=gameState.deck.pop();
         gameState.trumpSuit=gameState.revealedTrump.suit;
         gameState.currentPlayerIndex = (gameState.dealerIndex + 1) % gameState.players.length;
+        return { success: true, message: "A new round started" };
     }
 }
 
