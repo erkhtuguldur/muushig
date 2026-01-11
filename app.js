@@ -153,5 +153,6 @@ function filterStateForPlayer(gameState,playerIndex){
             player.hand=[];
         }
     }
+    clientGameState.deck = [];
     return clientGameState;
 }
