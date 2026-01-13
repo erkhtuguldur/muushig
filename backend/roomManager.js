@@ -11,10 +11,18 @@ class RoomManager {
         this.socketRoomMap = new Map();
     }
     createRoom(hostName,socketId){
+        if(!hostName || typeof hostName !== 'string') {
+            return { success: false, message: 'Player name required' };
+        }
+        const trimmedName = hostName.trim();
+        if(trimmedName.length < 1 || trimmedName.length > 20) {
+            return { success: false, message: 'Player name must be 1-20 characters' };
+        }
+
         const roomId = crypto.randomBytes(8).toString('hex');
         const hostPlayer={
             id:1,
-            name:hostName,
+            name:trimmedName,
             socketId:socketId,
             index:0
         }
@@ -32,8 +40,21 @@ class RoomManager {
     joinRoom(roomId,playerName,socketId){
         if(!this.rooms.has(roomId)){
             return {success:false, message:"Room doesn't exist"};
-        }   
+        }
+        
+        if(!playerName || typeof playerName !== 'string') {
+            return { success: false, message: 'Player name required' };
+        }
+        const trimmedName = playerName.trim();
+        if(trimmedName.length < 1 || trimmedName.length > 20) {
+            return { success: false, message: 'Player name must be 1-20 characters' };
+        }
+        
         const room=this.getRoom(roomId);
+        
+        if(room.gameState.players.some(p => p.name === trimmedName)) {
+            return { success: false, message: 'Player name already taken in this room' };
+        }
         if(room.gameState.players.length>=5){
             return {success:false, message:"Room full (max 5 players)"};
         }
@@ -43,7 +64,7 @@ class RoomManager {
         else{
             const newIndex = room.gameState.players.length; 
             const newId = newIndex + 1; 
-            const newPlayer = new Player(playerName, socketId, newIndex, newId);
+            const newPlayer = new Player(trimmedName, socketId, newIndex, newId);
             room.gameState.players.push(newPlayer);
             this.socketRoomMap.set(socketId, roomId);
             return { success: true, message:"Successfully joined the room" };
@@ -146,18 +167,33 @@ class RoomManager {
                 }
                 break;
             case "BID":
+                if(typeof payload.isIn !== 'boolean') {
+                    return { success: false, message: "isIn must be true or false" };
+                }
                 result = Engine.handleBid(room.gameState, playerIndex, payload.isIn);
                 break;
                 
-            case "SWAP": 
+            case "SWAP":
+                if(!Array.isArray(payload.cards)) {
+                    return { success: false, message: "cards must be an array" };
+                }
+                if(payload.cards.some(c => typeof c !== 'number' || c < 0)) {
+                    return { success: false, message: "Invalid card indices" };
+                }
                 result = Engine.handleSwaps(room.gameState, playerIndex, payload.cards);
                 break;
                 
-            case 'DEALERSWAP': 
+            case 'DEALERSWAP':
+                if(typeof payload.cardIndex !== 'number' || payload.cardIndex < 0) {
+                    return { success: false, message: "Invalid card index" };
+                }
                 result = Engine.handleDealerSwap(room.gameState, playerIndex, payload.cardIndex);
                 break;
                 
-            case 'PLAYCARD':
+            case 'PLAYCARD':                
+                if(typeof payload.cardIndex !== 'number' || payload.cardIndex < 0) {
+                    return { success: false, message: "Invalid card index" };
+                }                
                 result = Engine.handlePlayCard(playerIndex, payload.cardIndex, room.gameState);
                 break;
                 
@@ -184,6 +220,23 @@ class RoomManager {
             }
         }
     }
+
+
+    cleanupRooms() {
+        const now = Date.now();
+        const ROOM_MAX_AGE = 6 * 60 * 60 * 1000; 
+
+        for (const [roomId, room] of this.rooms) {
+            const roomAge = now - room.createdAt;
+            if (roomAge > ROOM_MAX_AGE) {
+                this.deleteRoom(roomId);
+            }
+        }
+    }
 }   
 
 export const roomManager = new RoomManager();
+
+setInterval(() => {
+    roomManager.cleanupRooms();
+}, 5 * 60 * 1000);

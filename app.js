@@ -4,7 +4,29 @@ import * as crypto from "node:crypto";
 
 const wss=new WebSocketServer({port:8080});
 console.log("WebSocket server running on ws://localhost:8080");
-const sockets = new Map();
+const sockets = new Map(); //socketId to sockets
+const rateLimits = new Map(); // socketId to array of timestamps
+
+function checkRateLimit(socketId) {
+    const now = Date.now();
+    const window = 10 * 1000; 
+    const maxActions = 20;
+    
+    if (!rateLimits.has(socketId)) {
+        rateLimits.set(socketId, []);
+    }
+    
+    const timestamps = rateLimits.get(socketId);
+    const recentTimestamps = timestamps.filter(t => now - t < window);
+    
+    if (recentTimestamps.length >= maxActions) {
+        return false; 
+    }
+    
+    recentTimestamps.push(now);
+    rateLimits.set(socketId, recentTimestamps);
+    return true;
+}
 
 wss.on("connection", function connection(socket){
     socket._id=crypto.randomBytes(4).toString('hex');
@@ -25,15 +47,23 @@ wss.on("connection", function connection(socket){
             const type = receivedData.type;
             const payload = receivedData.payload || {};
 
+            if (!checkRateLimit(socket._id)) {
+                socket.send(JSON.stringify({ 
+                    type: "ERROR", 
+                    message: "Rate limit exceeded. Slow down" 
+                }));
+                return;
+            }
+
             switch(type){
                 case "CREATE_ROOM":
                     const playerName = payload.playerName;
-                    if(!playerName) {
-                        socket.send(JSON.stringify({ type: 'ERROR', message: 'Player name required' }));
-                        return;
-                    }
                     
                     const createResult = roomManager.createRoom(playerName, socket._id);
+                    if(!createResult.success) {
+                        socket.send(JSON.stringify({ type: 'ERROR', message: createResult.message }));
+                        return;
+                    }
                     socket.send(JSON.stringify({ 
                         type: 'ROOM_CREATED', 
                         roomId: createResult.roomId, 
@@ -142,6 +172,7 @@ wss.on("connection", function connection(socket){
             }
         }
         sockets.delete(socket._id);
+        rateLimits.delete(socket._id); 
     });
 });
 

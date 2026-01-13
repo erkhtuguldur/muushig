@@ -78,12 +78,16 @@ function handleSwaps(gameState,playerIndex,swapCards){
     if(new Set(swapCards).size !== swapCards.length){
         return { success: false, message: "Duplicate card indices not allowed" };
     }
+    const player = gameState.players[gameState.currentPlayerIndex];
+    if(swapCards.some(idx => idx >= player.hand.length)) {
+        return { success: false, message: "Card index out of bounds" };
+    }
     if(gameState.deck.length<swapCards.length){
         return { success: false, message: "Not enough cards left" };
     }
     else{
         for(let index of swapCards){
-            gameState.players[gameState.currentPlayerIndex].hand[index]=gameState.deck.pop();
+            player.hand[index]=gameState.deck.pop();
         }
         if(gameState.deck.length==0 || gameState.currentPlayerIndex==gameState.dealerIndex){
             gameState.phase="DEALERSWAP";

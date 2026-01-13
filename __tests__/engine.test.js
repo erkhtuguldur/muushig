@@ -21,7 +21,7 @@ describe('Engine - Game Flow', () => {
     gameState.players.forEach(player => {
       expect(player.hand.length).toBe(5);
     });
-    expect(gameState.phase).toBe('DEAL');
+    expect(gameState.phase).toBe('BID');
     expect(gameState.revealedTrump).toBeDefined();
   });
 

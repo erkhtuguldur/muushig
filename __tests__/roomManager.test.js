@@ -10,7 +10,7 @@ describe('RoomManager', () => {
     const result = roomManager.createRoom('Alice', 'socket1');
     
     expect(result.roomId).toBeDefined();
-    expect(result.roomId.length).toBe(4);
+    expect(result.roomId.length).toBe(16);
     expect(result.gameState.players.length).toBe(1);
     expect(result.gameState.players[0].name).toBe('Alice');
   });
@@ -71,7 +71,7 @@ describe('RoomManager', () => {
     expect(result.success).toBe(true);
     const room = roomManager.getRoom(roomId);
     expect(room.status).toBe('PLAYING');
-    expect(room.gameState.phase).toBe('DEAL');
+    expect(room.gameState.phase).toBe('SWAP');
   });
 
   test('handleAction STARTGAME rejects non-host', () => {
