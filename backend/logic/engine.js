@@ -6,7 +6,7 @@ function startRound(gameState){
         return { success: false, message: "Invalid request" };
     }
     else{
-        gameState.phase="DEAL";
+        gameState.phase="BID";
 
         for(let player of gameState.players){
             player.isIn = null;
@@ -27,7 +27,7 @@ function startRound(gameState){
 }
 
 function handleBid(gameState,playerIndex, isIn){
-    if(!(gameState.phase=="DEAL" || gameState.phase=="BID" ) || playerIndex!=gameState.currentPlayerIndex){
+    if(gameState.phase!="BID" || playerIndex!=gameState.currentPlayerIndex){
         return { success: false, message: "Not your turn or wrong phase" };
     }
     else{
@@ -248,5 +248,5 @@ function checkGameWinner(gameState) {
     return false;
 }
 
-export { startRound, handleBid, handleSwaps, handleDealerSwap, handlePlayCard, handleTrick };
+export { startRound, handleBid, handleSwaps, handleDealerSwap, handlePlayCard, handleTrick, canPlayerBidOut };
 

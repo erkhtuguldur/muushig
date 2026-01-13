@@ -125,6 +125,7 @@ class RoomManager {
                 
                 Engine.startRound(room.gameState);
                 room.status = "PLAYING";
+                this.processForcedBids(room.gameState);
                 return { success: true, newState: room.gameState, actionType };
             }
             return { success: false, message: "Game has not started yet" };
@@ -140,6 +141,9 @@ class RoomManager {
                     return { success: false, message: "Only the next dealer can start a round" };
                 }
                 result = Engine.startRound(room.gameState);
+                if(result.success) {
+                    this.processForcedBids(room.gameState);
+                }
                 break;
             case "BID":
                 result = Engine.handleBid(room.gameState, playerIndex, payload.isIn);
@@ -161,9 +165,23 @@ class RoomManager {
                 return { success: false, message: "Invalid action type" };
         }
         if(result.success) {
+            if(actionType === "BID") {
+                this.processForcedBids(room.gameState);
+            }
             return { success: true, newState: room.gameState, actionType };
         } else {
             return { success: false, message: result.message };
+        }
+    }
+
+    processForcedBids(gameState) {
+        while (gameState.phase === "BID") {
+            const currentPlayer = gameState.currentPlayerIndex;
+            if (!Engine.canPlayerBidOut(gameState, currentPlayer)) {
+                Engine.handleBid(gameState, currentPlayer, true);
+            } else {
+                break;
+            }
         }
     }
 }   
