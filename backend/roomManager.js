@@ -105,13 +105,33 @@ class RoomManager {
             }
         } 
         else {
-            //Implement logic to handle if player disconnects
-            //Probably will allow reconnect later
-             const player = room.gameState.players.find(p => p.socketId === socketId);
-                if(player) {
-                    player.isConnected = false;
-                    console.log(`${player.name} disconnected during game (seat reserved)`);
+            const playerIndex = room.gameState.players.findIndex(p => p.socketId === socketId);
+            if(playerIndex !== -1){
+                const playerName = room.gameState.players[playerIndex].name;
+                room.gameState.players.splice(playerIndex, 1);
+
+                room.gameState.players.forEach((p, i) => {
+                    p.index = i;
+                    p.id = i + 1;
+                });
+                
+                console.log(`${playerName} disconnected, ${room.gameState.players.length} players remain`);
+                
+                if(room.gameState.players.length < 2) {
+                    room.status = 'LOBBY';
+                    room.gameState.phase = 'LOBBY';
+                    console.log('Not enough players, returning to lobby');
+                } 
+                else {
+                    if(room.gameState.dealerIndex >= room.gameState.players.length) {
+                        room.gameState.dealerIndex = 0;
+                    }
+                    room.gameState.phase = 'ROUND_OVER';
+                    Engine.startRound(room.gameState);
+                    this.processForcedBids(room.gameState);
+                    console.log('Round restarted with remaining players');
                 }
+            }
         }
         this.socketRoomMap.delete(socketId);
     }

@@ -60,7 +60,7 @@ wss.on("connection", function connection(socket){
                     const playerName = payload.playerName;
                     
                     const createResult = roomManager.createRoom(playerName, socket._id);
-                    if(!createResult.success) {
+                    if(createResult.success === false) {
                         socket.send(JSON.stringify({ type: 'ERROR', message: createResult.message }));
                         return;
                     }
