@@ -43,7 +43,7 @@ function App(){
                     break;
                 case "STATE_UPDATE":
                     setGameState(data.gameState);
-                    if(screen==="home"){
+                    if(data.gameState.phase==="LOBBY"){
                         setScreen("lobby");
                     }
                     if(data.gameState.phase!=="LOBBY" && screen==="lobby"){
