@@ -11,6 +11,11 @@ function App(){
     const ws=useRef(null);
 
     useEffect(()=>{
+        connectToServer();
+        return ()=>ws.current.close();
+    },[]);
+
+    function connectToServer(){
         ws.current=new WebSocket('ws://localhost:8080');
 
         ws.current.onopen=()=>{
@@ -52,10 +57,7 @@ function App(){
 
             }
         }
-
-
-        return ()=>ws.current.close();
-    },[]);
+    }
 
     const sendMessage = (message)=>{
         if(ws.current && ws.current.readyState === WebSocket.OPEN){
@@ -107,9 +109,11 @@ function App(){
             });
     }
     function leaveRoom(){
+        ws.current.close();
         setScreen("home");
         setRoomId("");
         setGameState(null);
+        setTimeout(connectToServer,1000);
     }
     function startGame(){
         sendMessage({ 
