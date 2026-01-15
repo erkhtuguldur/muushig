@@ -1,5 +1,6 @@
 import { useState, useEffect,useRef } from "react";
-
+import HomeScreen from "./components/HomeScreen.jsx";
+import Lobby from "./components/Lobby.jsx";
 function App(){
     const [screen,setScreen]=useState("home");
     const [connected,setConnected]=useState(false);
@@ -29,20 +30,25 @@ function App(){
                     setRoomId(data.roomId);
                     setGameState(data.gameState);
                     setScreen("lobby");
+                    setError(null);
                     break;
                 case "JOINED_ROOM":
                     setRoomId(data.roomId);
-                    setGameState(data.gameState);
-                    setScreen("lobby");
+                    setError(null);
                     break;
                 case "STATE_UPDATE":
                     setGameState(data.gameState);
+                    if(screen==="home"){
+                        setScreen("lobby");
+                    }
                     if(data.gameState.phase!=="LOBBY" && screen==="lobby"){
                         setScreen("game");
                     }
+                    setError(null);
                     break;
                 case "ERROR":
                     setError(data.message);
+                    break;
 
             }
         }
@@ -52,7 +58,7 @@ function App(){
     },[]);
 
     const sendMessage = (message)=>{
-        if(ws.current && ws.current.readyState == WebSocket.OPEN){
+        if(ws.current && ws.current.readyState === WebSocket.OPEN){
             ws.current.send(JSON.stringify(message));
         }
     }
@@ -61,10 +67,16 @@ function App(){
     if(connected){
         //create separate files for each and replace l8r
         if(screen==="home"){
-            content=<div>Home Screen</div>
+            content=<HomeScreen onCreateRoom={createRoom} onJoinRoom={joinRoom}/>
         }
         else if(screen==="lobby"){
-            content=<div>Lobby Screen</div>
+            content=<Lobby
+                        gameState={gameState}
+                        roomId={roomId}
+                        playerName={playerName}
+                        onStartGame={startGame}
+                        onLeaveRoom={leaveRoom}
+                    />
         }
         else if(screen==="game"){
             content=<div>Game Screen</div>
@@ -74,6 +86,36 @@ function App(){
         }
     }
 
+    function createRoom(name){
+        setPlayerName(name);
+        sendMessage({
+            type: "CREATE_ROOM",
+            payload: {
+                "playerName": name
+                }
+            });
+    }
+    function joinRoom(name,roomId){
+        setPlayerName(name);
+        setRoomId(roomId);
+        sendMessage({
+            type: "JOIN_ROOM",
+            payload: {
+                "roomId": roomId,
+                "playerName": name
+            }
+            });
+    }
+    function leaveRoom(){
+        setScreen("home");
+        setRoomId("");
+        setGameState(null);
+    }
+    function startGame(){
+        sendMessage({ 
+            type: 'GAME_ACTION', 
+            payload: { actionType: 'STARTGAME' } });
+    }
 
     return(
         <div>
