@@ -7,6 +7,44 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
     const isMyTurn=currentPlayer?.name===playerName;
     const avatarColors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A", "#98D8C8"];
 
+    function toggleCard(cardIndex){
+        if(gameState.phase==="DEALERSWAP"|| gameState.phase==="TRICK"){
+            setSelectedCards([cardIndex]); 
+        }
+        else{
+            if(selectedCards.includes(cardIndex)){
+                setSelectedCards(selectedCards.filter(index => index!==cardIndex));
+            }
+            else{
+                setSelectedCards([...selectedCards, cardIndex]);
+            }
+        }
+        
+    }
+
+    function handleBid(isIn){
+        onGameAction("BID",{isIn});
+    }
+    function handleSwap(){
+        onGameAction("SWAP",{cards:selectedCards});
+        setSelectedCards([]);
+    }
+    function handleDealerSwap(){
+        onGameAction("DEALERSWAP",{cardIndex:selectedCards[0]});
+        setSelectedCards([]);
+    }
+    function handlePlayCard(){
+        onGameAction("PLAYCARD",{cardIndex:selectedCards[0]});
+        setSelectedCards([]);
+    }
+    function handleDeal(){
+        onGameAction("STARTROUND",{});
+    }
+
+    console.log("Phase:", gameState.phase);
+console.log("Next dealer index:", gameState.nextDealerIndex);
+console.log("Player index:", player?.index);
+
     return(
         <div className="gameContainer">
             <div className="tableArea">
@@ -14,9 +52,10 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
                     {gameState.players.map((p)=>{
                         const isDealer= gameState.dealerIndex===p.index;
                         const isCurrentTurn=currentPlayer?.index===p.index;
+                        const isPlaying=p.isIn;
                         const avatarColor = avatarColors[p.index%avatarColors.length];
                         return(
-                            <div key={p.id} className={`playerAvatar ${isDealer ? "dealer" : ""} ${isCurrentTurn? "currentTurn":""}`}>
+                            <div key={p.id} className={`playerAvatar ${isDealer ? "dealer" : ""} ${isCurrentTurn? "currentTurn":""} ${isPlaying? "playerIn" : "playerOut"}`}>
                                 <div className="playerScore">{p.score}</div>
                                 <div className="avatarCircle" style={{background:avatarColor}}></div>
                                 <div className="playerName">{p.name}</div>
@@ -39,14 +78,75 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
                             </>
                         )}
                     </div> 
-                   <div className="revealedTrump"></div>
-                   <div className="playedCards"></div>
+                   <div className="revealedTrump">
+                        {gameState.revealedTrump && (
+                            <Card card={gameState.revealedTrump}/>
+                        )
+                        }
+                   </div>
+                   <div className="playedCards">
+                        {
+                            gameState.table.map((tableEntry,index)=>(
+                                <Card key={index} card={tableEntry.card}/>
+                            ))
+                        }
+                   </div>
                    <div className="tricks"></div>
                 </div>
             </div>
             <div className="playerArea">
-                <div className="playerHand"></div>
-                <div className="actions"></div>
+                <div className="playerHand">
+                    {player?.hand?.map((card,index)=>(
+                        <Card 
+                            key={index}
+                            card={card}
+                            selected={selectedCards.includes(index)}
+                            onClick={()=>toggleCard(index)}
+                        />
+                    ))}
+                </div>
+                <div className="actions">
+                    {
+                        gameState.phase==="BID" &&isMyTurn&& (
+                            <>
+                                <button onClick={()=>handleBid(true)}>Bid In</button>
+                                <button onClick={()=>handleBid(false)}>Bid Out</button>
+                            </>
+                        )
+                    }
+                    {
+                        gameState.phase==="SWAP" &&isMyTurn&& (
+                            <>
+                                <button onClick={handleSwap} >
+                                    Swap ({selectedCards.length} selected)
+                                </button>
+                            </>
+                        )
+                    }
+                    {
+                        gameState.phase==="DEALERSWAP" &&isMyTurn&& (
+                            <>
+                                <button onClick={handleDealerSwap} disabled={selectedCards.length!==1}>
+                                    Dealer swap (select 1 card)
+                                </button>
+                            </>
+                        )
+                    }
+                    {
+                        gameState.phase==="TRICK" &&isMyTurn&& (
+                            <>
+                                <button onClick={handlePlayCard} disabled={selectedCards.length!==1}>Play selected card</button>
+                            </>
+                        )
+                    }
+                    {
+                        gameState.phase==="ROUND_OVER" &&(gameState.dealerIndex+1)%5===player?.index&& (
+                            <>
+                                <button onClick={handleDeal}>Deal next round</button>
+                            </>
+                        )
+                    }
+                </div>
             </div>
         </div>
     )

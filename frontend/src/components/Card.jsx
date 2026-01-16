@@ -27,7 +27,7 @@ function Card({card, faceDown, selected, onClick}){
 
     return (
         <div className={`card ${selected ? "selected":""}`} onClick={onClick}>
-            <span>{card.value}</span>
+            <span>{card.label}</span>
             <span>{getSuitSymbol(card.suit)}</span>
         </div>
     )
