@@ -1,6 +1,7 @@
 import { useState, useEffect,useRef } from "react";
 import HomeScreen from "./components/HomeScreen.jsx";
 import Lobby from "./components/Lobby.jsx";
+import GameTable from "./components/GameTable.jsx";
 function App(){
     const [screen,setScreen]=useState("home");
     const [connected,setConnected]=useState(false);
@@ -41,12 +42,21 @@ function App(){
                     setRoomId(data.roomId);
                     setError(null);
                     break;
+                case "ACTION_SUCCESS":
+                    if(data.newState){
+                        setGameState(data.newState);
+                        if(data.newState.phase !== "LOBBY") {
+                            setScreen("game");
+                        }
+                    }
+                    setError(null);
+                    break;
                 case "STATE_UPDATE":
                     setGameState(data.gameState);
                     if(data.gameState.phase==="LOBBY"){
                         setScreen("lobby");
                     }
-                    if(data.gameState.phase!=="LOBBY" && screen==="lobby"){
+                    else{
                         setScreen("game");
                     }
                     setError(null);
@@ -81,7 +91,12 @@ function App(){
                     />
         }
         else if(screen==="game"){
-            content=<div>Game Screen</div>
+            content=<GameTable
+                        gameState={gameState}
+                        playerName={playerName}
+                        onGameAction={handleGameAction}
+                        onLeaveRoom={leaveRoom}
+                    />
         }
         else{
             content=<div>Error page</div>
@@ -119,6 +134,13 @@ function App(){
         sendMessage({ 
             type: 'GAME_ACTION', 
             payload: { actionType: 'STARTGAME' } });
+    }
+
+    function handleGameAction(actionType,data){
+        sendMessage({
+            type:"GAME_ACTION",
+            payload:{actionType,data}
+        });
     }
 
     return(
