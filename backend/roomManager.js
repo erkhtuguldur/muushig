@@ -1,6 +1,6 @@
 import { createGameState } from './models/gameState.js';
 import * as Engine from './logic/engine.js';
-import { Player } from './logic/player.js';
+import { Player } from './models/player.js';
 import * as crypto from "node:crypto";
 
 

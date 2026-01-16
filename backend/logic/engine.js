@@ -252,7 +252,7 @@ function handleTrick(gameState){
 
 function checkGameWinner(gameState) {
     for (let player of gameState.players) {
-        if (player.score >= 15) {
+        if (player.score >= 5) {
             gameState.winner = player;
             gameState.phase = "LOBBY";
             return true;

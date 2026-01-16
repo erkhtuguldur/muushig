@@ -1,4 +1,4 @@
-import {Player} from '../logic/player.js'
+import {Player} from '../models/player.js'
 const createGameState=(playersData)=>{
     return {
         phase:"LOBBY",

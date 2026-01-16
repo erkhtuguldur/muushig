@@ -1,5 +1,5 @@
-import * as Engine from '../backend/logic/engine.js';
-import { createGameState } from '../backend/models/gameState.js';
+import * as Engine from '../logic/engine.js';
+import { createGameState } from '../models/gameState.js';
 
 describe('Engine - Game Flow', () => {
   let gameState;

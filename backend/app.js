@@ -1,5 +1,5 @@
 import { WebSocketServer } from "ws";
-import { roomManager } from "./backend/roomManager.js"
+import { roomManager } from "./roomManager.js"
 import * as crypto from "node:crypto";
 
 const wss=new WebSocketServer({port:8080});
