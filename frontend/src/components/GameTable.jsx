@@ -29,26 +29,22 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
     }
 
     return(
-        <div>
-            <button onClick={onLeaveRoom}>Leave room</button>
-            <h1>Game Table</h1>
-            
-            {isMyTurn ? <div>Your Turn</div>: <div>{currentPlayer?.name}'s turn</div>}
-            <div>
-                <div>{gameState.phase}</div>
-                <div>Trump : {gameState.revealedTrump ? getSuitSymbol(gameState.revealedTrump.suit)+" "+gameState.revealedTrump.label:"None"}</div>
-                <p>Players:</p>
-                <div>
-                    {gameState.players.map((p)=>{
-                      
-                      return <div key={p.name}>
-                                <div>Name: {p.name}</div>
-                                <div>Score: {p.score}</div>
-                                <div>cards count: {p.hand?.length||0}</div>
-                                <div>{p.isIn ? "Playing":"Skipping"}</div>
-                            </div>
-                    })}
+        <div className="gameContainer">
+            <div className="tableArea">
+                <div className="playersContainer">
+                    {/* map players here */}
                 </div>
+
+                <div className="tableCenter">
+                   <div className="deckContainer"></div> 
+                   <div className="revealedTrump"></div>
+                   <div className="playedCards"></div>
+                   <div className="tricks"></div>
+                </div>
+            </div>
+            <div className="playerArea">
+                <div className="playerHand"></div>
+                <div className="actions"></div>
             </div>
         </div>
     )
