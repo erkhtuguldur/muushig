@@ -9,7 +9,8 @@ const createGameState=(playersData)=>{
         currentPlayerIndex:null,
         revealedTrump:null,
         trumpSuit:null,
-        winner:null
+        winner:null,
+        swapStartPlayerIndex:null
     }
 }
 

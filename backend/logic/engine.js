@@ -45,6 +45,7 @@ function handleBid(gameState,playerIndex, isIn){
                 if (gameState.players[gameState.currentPlayerIndex].isIn == false) {
                     moveToNextActivePlayer(gameState);
                 }
+                gameState.swapStartPlayerIndex = gameState.currentPlayerIndex;
         }
         else{
             gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
@@ -88,12 +89,20 @@ function handleSwaps(gameState,playerIndex,swapCards){
     else{
         for(let index of swapCards){
             player.hand[index]=gameState.deck.pop();
-        }
-        if(gameState.deck.length==0 || gameState.currentPlayerIndex==gameState.dealerIndex){
-            gameState.phase="DEALERSWAP";
-            return { success: true, message: "Swap completed, moving to dealer swap" };
-        }
+        }        
         moveToNextActivePlayer(gameState);
+
+        if(gameState.deck.length==0||gameState.currentPlayerIndex===gameState.swapStartPlayerIndex){
+            if(gameState.players[gameState.dealerIndex].isIn){
+                gameState.currentPlayerIndex = gameState.dealerIndex;
+                gameState.phase="DEALERSWAP";
+                return { success: true, message: "Swap completed, moving to dealer swap" };
+            } else {
+                gameState.phase="TRICK";
+                return { success: true, message: "All players swapped, dealer is out, starting tricks" };
+            }
+        }
+        
         return { success: true, message: "Cards swapped" };
         
     }
