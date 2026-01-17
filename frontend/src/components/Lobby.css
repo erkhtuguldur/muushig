@@ -1,0 +1,100 @@
+.lobbyContainer {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient( #04729e 0%, #918686 100%);
+    padding: 20px;
+    color: white;
+}
+
+.lobbyCard {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3)
+}
+
+.lobbyCard h2 {
+    margin: 0 0 20px 0;
+    text-align: center;
+}
+
+.roomCode {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.playerList {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.playerList li {
+    padding: 10px 15px;
+    background: rgba(255, 255, 255, 0.1);
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+.playerList li.hostStyle {
+    background: rgba(255, 215, 0, 0.3);
+    border: 2px solid gold;
+}
+
+.lobbyButtons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.lobbyButtons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.lobbyButtons button:hover {
+    transform: scale(1.05);
+}
+
+.lobbyButtons button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+
+
+.leaveButton {
+    background: #dc3545;
+    color: white;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.2s;
+}
+
+.leaveButton:hover {
+    background: #c82333;
+    transform: scale(1.02);
+}
