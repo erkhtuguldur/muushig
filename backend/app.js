@@ -2,8 +2,9 @@ import { WebSocketServer } from "ws";
 import { roomManager } from "./roomManager.js"
 import * as crypto from "node:crypto";
 
-const wss=new WebSocketServer({port:8080});
-console.log("WebSocket server running on ws://localhost:8080");
+const PORT = process.env.PORT || 8080;
+const wss = new WebSocketServer({ port: PORT });
+console.log(`WebSocket server running on port ${PORT}`);
 const sockets = new Map(); //socketId to sockets
 const rateLimits = new Map(); // socketId to array of timestamps
 
