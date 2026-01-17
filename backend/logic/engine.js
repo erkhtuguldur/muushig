@@ -7,7 +7,7 @@ function startRound(gameState){
     }
     else{
         gameState.phase="BID";
-
+        gameState.table=[];
         for(let player of gameState.players){
             player.isIn = null;
             player.hand = [];

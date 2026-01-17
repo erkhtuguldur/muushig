@@ -145,7 +145,14 @@ function App(){
 
     return(
         <div>
-            {error && <div>Error : {error}</div>}
+            {error &&(
+                <div className="errorPopup">
+                        <div className="errorContent">
+                            <p>{error}</p>
+                            <button onClick={()=>setError(null)}>X</button>
+                        </div>
+                </div>
+            )}
             {connected ? content : <p>Connecting to the server ...</p>}
         </div>
     )
