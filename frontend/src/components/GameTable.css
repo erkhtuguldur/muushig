@@ -1,4 +1,25 @@
 .gameContainer {
+    --card-width: 40px;
+    --card-height: 60px;
+
+    --trick-card-width: calc(var(--card-width)*0.5);
+    --trick-card-height: calc(var(--card-height)*0.5);;
+
+    --avatar-size: 60px;
+    --avatar-border: 3px;
+
+    --dealer-color: gold;
+    --current-turn-color: #00ff00;
+    --table-background: rgba(255, 255, 255, 0.1);
+    --table-border: rgba(255, 255, 255, 0.3);
+    
+    --table-width: 700px;
+    --table-height: 500px;
+    
+    --gap-small: 5px;
+    --gap-medium: 10px;
+    --gap-large: 20px;
+    
     width: 100vw;
     height: 100vh;
     display: flex;
@@ -19,7 +40,7 @@
 
 .tableCenter {
     display: flex;
-    gap: 20px;
+    gap: var(--gap-large);
     align-items: center;
     justify-content: center;
     z-index: 10;
@@ -27,11 +48,11 @@
 
 .playersContainer {
     position: absolute;
-    width: 700px;
-    height: 500px;
+    width: var(--table-width);
+    height: var(--table-height);
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    border: 3px solid rgba(255, 255, 255, 0.3);
+    background: var(--table-background);
+    border: 3px solid var(--table-border);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -43,14 +64,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: var(--gap-small);
 }
 
 .avatarCircle {
-    width: 60px;
-    height: 60px;
+    width: var(--avatar-size);
+    height: var(--avatar-size);;
     border-radius: 50%;
-    border: 3px solid white;
+    border: var(--avatar-border) solid white;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -91,6 +112,18 @@
     display: flex;
     gap: 3px;
     margin-top: 5px;
+}
+
+.wonTricks {
+    display: flex;
+    gap: 2px;
+    margin-top: 5px;
+}
+
+.wonTricks .card {
+    width: var(--trick-card-width);
+    height: var(--trick-card-width);
+    background: linear-gradient(7deg, #FFD700 0%, #ff01ff 100%) !important;
 }
 
 .deckContainer {
@@ -196,4 +229,90 @@
     top: 50%;
     left: -80px;
     transform: translateY(-50%);
+}
+
+@media (max-width: 768px) {
+    .gameContainer {
+        --card-width: 40px;
+        --card-height: 60px;
+
+        --trick-card-width: calc(var(--card-width)*0.5);
+        --trick-card-height: calc(var(--card-width)*0.5);;
+
+        --avatar-size: 40px;
+        
+        --table-width: 500px;
+        --table-height: 400px;
+
+
+        padding: 10px;
+
+    }
+
+    .playersContainer {
+        width: 50vw;
+        height: 70vh;
+        max-width: var(--table-width);
+        max-height: var(--table-height);
+    }
+    
+    .avatarCircle {
+        width: var(--avatar-size);
+        height: var(--avatar-size);
+        font-size: 12px;
+    }
+    
+    .playerName {
+        font-size: 11px;
+    }
+    
+    .playerScore {
+        font-size: 10px;
+        padding: 2px 5px;
+    }
+    
+    .card {
+        width: var(--card-width);
+        height: var(--card-height);
+        font-size: 15px;
+    }
+    
+    .playerHand {
+        gap: 5px;
+    }
+    
+    .actions button {
+        padding: 12px 16px;
+        font-size: 14px;
+        min-width: 80px;
+    }
+    
+    .playerCards .card {
+        width: 20px;
+        height: 30px;
+        font-size: 10px;
+    }
+    .playerAvatar:nth-child(1) {
+        top: -30px;
+    }
+
+    .playerAvatar:nth-child(2) {
+        right: -70px;
+        top: 100px;
+    }
+
+    .playerAvatar:nth-child(3) {
+        bottom: -30px;
+        right: 0%;
+    }
+
+    .playerAvatar:nth-child(4) {
+        bottom: -30px;
+        left: 0%;
+    }
+
+    .playerAvatar:nth-child(5) {
+        left: -70px;
+        top: 100px;
+    }
 }

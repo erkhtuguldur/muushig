@@ -49,6 +49,7 @@ console.log("Next dealer index:", gameState.nextDealerIndex);
 console.log("Player index:", player?.index);
     return(
         <div className="gameContainer">
+            <button onClick={onLeaveRoom}>Leave room</button>
             <div className="tableArea">
                 <div className="playersContainer">
                     {gameState.players.map((p)=>{
@@ -64,6 +65,11 @@ console.log("Player index:", player?.index);
                                 <div className="playerCards">
                                     {p.name!==playerName&&Array(p.hand?.length||0).fill(0).map((value ,index)=>(
                                         <Card key={index} faceDown/>
+                                    ))}
+                                </div>
+                                <div className="wonTricks">
+                                    {Array(p.tricksWon || 0).fill(0).map((value,index)=>(
+                                        <Card key={index} faceDown className="wonTrick"/>
                                     ))}
                                 </div>
                             </div>
@@ -93,7 +99,6 @@ console.log("Player index:", player?.index);
                             ))
                         }
                    </div>
-                   <div className="tricks"></div>
                 </div>
             </div>
             <div className="playerArea">
