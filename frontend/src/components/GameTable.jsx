@@ -12,7 +12,13 @@ console.log("GameState players:", gameState.players.map(p => ({name: p.name, han
 
     function toggleCard(cardIndex){
         if(gameState.phase==="DEALERSWAP"|| gameState.phase==="TRICK"){
-            setSelectedCards([cardIndex]); 
+            
+            if(selectedCards.includes(cardIndex)){
+                setSelectedCards(selectedCards.filter(index => index!==cardIndex));
+            }
+            else{
+                setSelectedCards([cardIndex]); 
+            }
         }
         else{
             if(selectedCards.includes(cardIndex)){
@@ -49,7 +55,7 @@ console.log("Next dealer index:", gameState.nextDealerIndex);
 console.log("Player index:", player?.index);
     return(
         <div className="gameContainer">
-            <button onClick={onLeaveRoom}>Leave room</button>
+            <button onClick={onLeaveRoom} className="leaveRoomButton">Leave room</button>
             <div className="tableArea">
                 <div className="playersContainer">
                     {gameState.players.map((p)=>{
@@ -124,8 +130,8 @@ console.log("Player index:", player?.index);
                     {
                         gameState.phase==="SWAP" &&isMyTurn&& (
                             <>
-                                <button onClick={handleSwap} >
-                                    Swap ({selectedCards.length} selected)
+                                <button onClick={handleSwap} disabled={selectedCards.length>gameState.deck.length} >
+                                    Swap ({selectedCards.length} selected, max:{gameState.deck.length})
                                 </button>
                             </>
                         )
@@ -133,8 +139,8 @@ console.log("Player index:", player?.index);
                     {
                         gameState.phase==="DEALERSWAP" &&isMyTurn&& (
                             <>
-                                <button onClick={handleDealerSwap} disabled={selectedCards.length!==1}>
-                                    Dealer swap (select 1 card)
+                                <button onClick={handleDealerSwap} disabled={selectedCards.length>1}>
+                                    Dealer swap ({selectedCards.length} selected)
                                 </button>
                             </>
                         )
