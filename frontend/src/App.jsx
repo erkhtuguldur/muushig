@@ -146,7 +146,6 @@ function App(){
     return(
         <div>
             {error && <div>Error : {error}</div>}
-            <h1>Muushig</h1>
             {connected ? content : <p>Connecting to the server ...</p>}
         </div>
     )
