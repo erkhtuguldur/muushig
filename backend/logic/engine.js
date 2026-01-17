@@ -116,7 +116,9 @@ function handleDealerSwap(gameState,playerIndex,swapCard){
     if(gameState.phase!="DEALERSWAP" || playerIndex!=gameState.dealerIndex){
         return { success: false, message: "Not your turn or wrong phase" };
     }
-    gameState.players[gameState.dealerIndex].hand[swapCard]=gameState.revealedTrump;
+    if(swapCard){
+        gameState.players[gameState.dealerIndex].hand[swapCard]=gameState.revealedTrump;
+    }
     gameState.phase="TRICK";
     moveToNextActivePlayer(gameState);
     return { success: true, message: "Dealer swap completed" };

@@ -218,7 +218,7 @@ class RoomManager {
                 break;
                 
             case 'DEALERSWAP':
-                if(typeof payload.cardIndex !== 'number' || payload.cardIndex < 0) {
+                if(payload.cardIndex < 0) {
                     return { success: false, message: "Invalid card index" };
                 }
                 result = Engine.handleDealerSwap(room.gameState, playerIndex, payload.cardIndex);

@@ -4,7 +4,7 @@ import "./GameTable.css";
 function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
     const [selectedCards,setSelectedCards]=useState([]);
     useEffect(() => {
-        if (gameState.phase === 'CLEANUP') {
+        if (gameState.phase === 'CLEANUP'&&player?.index === 0) {
             const timer = setTimeout(() => {
                 onGameAction('PROCESSTRICK', {});
             }, 1500);
