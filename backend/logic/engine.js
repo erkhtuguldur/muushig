@@ -1,5 +1,4 @@
 import {createDeck, shuffle, deal} from './deck.js';
-import {createGameState} from '../models/gameState.js';
 import {getWinningCard} from './evaluator.js';
 function startRound(gameState){
     if(!(gameState.phase=="LOBBY" || gameState.phase=="ROUND_OVER")){
@@ -9,7 +8,7 @@ function startRound(gameState){
         gameState.phase="BID";
         gameState.table=[];
         for(let player of gameState.players){
-            player.isIn = null;
+            player.isIn = true;
             player.hand = [];
             player.tricksWon = 0;
         }
