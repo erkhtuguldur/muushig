@@ -1,0 +1,89 @@
+.homeContainer {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient( #04729e 0%, #918686 100%);
+    padding: 20px;
+}
+
+.homeContainer h2 {
+    color: white;
+    font-size: 48px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+#buttonsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 300px;
+}
+
+#buttonsContainer button {
+    padding: 15px 30px;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    color: white;
+}
+
+#createRoomButton {
+    background: #28a745;
+}
+
+#joinRoomButton {
+    background: #007bff;
+}
+
+#buttonsContainer button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.formContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 300px;
+}
+
+.formContainer input {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.formContainer button {
+    padding: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+    color: white;
+}
+
+.formContainer button[type="button"] {
+    background: #1d3850;
+}
+
+.formContainer button[type="submit"] {
+    background: #28a745;
+}
+
+.formContainer button:hover {
+    transform: scale(1.05);
+}
+
+.formContainer button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

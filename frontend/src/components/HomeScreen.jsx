@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import "./HomeScreen.css"
 
 function HomeScreen({onCreateRoom,onJoinRoom}){
     const [name,setName]=useState("");
@@ -33,17 +33,17 @@ function HomeScreen({onCreateRoom,onJoinRoom}){
     }
     else if(mode==="create"){
         
-        content=<form onSubmit={handleCreateSubmit}>
-                    <button type="button" onClick={()=>setMode(null)}>Back</button>
-                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" maxLength={20} required/>  
+        content=<form onSubmit={handleCreateSubmit} className="formContainer">
+                    <button type="button" className="backButton" onClick={()=>setMode(null)}>Back</button>
+                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" maxLength={20} required/>  
                     <button type="submit">Create</button>
                 </form>
     }
     else if(mode==="join"){
-        content=<form onSubmit={handleJoinSubmit}>
-                    <button type="button" onClick={()=>setMode(null)}>Back</button>
-                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" maxLength={20} required/>
-                    <input type="text" value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder="Room Id" required/>  
+        content=<form onSubmit={handleJoinSubmit} className="formContainer">
+                    <button type="button" className="backButton" onClick={()=>setMode(null)}>Back</button>
+                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" maxLength={20} required/>
+                    <input type="text" value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder="Enter room ID" required/>  
                     <button type="submit">Join</button>
                 </form>
     }
@@ -52,7 +52,7 @@ function HomeScreen({onCreateRoom,onJoinRoom}){
     }
 
     return (
-        <div>
+        <div className="homeContainer">
             <h2>Home</h2>
             {content}
         </div>
