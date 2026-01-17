@@ -108,12 +108,29 @@ class RoomManager {
             const playerIndex = room.gameState.players.findIndex(p => p.socketId === socketId);
             if(playerIndex !== -1){
                 const playerName = room.gameState.players[playerIndex].name;
+                const wasDealer = playerIndex === room.gameState.dealerIndex;
+                const dealerId = room.gameState.players[room.gameState.dealerIndex]?.id;
+                
                 room.gameState.players.splice(playerIndex, 1);
 
                 room.gameState.players.forEach((p, i) => {
                     p.index = i;
                     p.id = i + 1;
                 });
+                
+                if(wasDealer) {
+                    room.gameState.dealerIndex = playerIndex >= room.gameState.players.length 
+                        ? 0 
+                        : playerIndex;
+                } 
+                else {
+                    const newDealerIndex = room.gameState.players.findIndex(p => p.id === dealerId);
+                    if(newDealerIndex !== -1) {
+                        room.gameState.dealerIndex = newDealerIndex;
+                    } else {
+                        room.gameState.dealerIndex = 0;
+                    }
+                }
                 
                 console.log(`${playerName} disconnected, ${room.gameState.players.length} players remain`);
                 
@@ -123,9 +140,6 @@ class RoomManager {
                     console.log('Not enough players, returning to lobby');
                 } 
                 else {
-                    if(room.gameState.dealerIndex >= room.gameState.players.length) {
-                        room.gameState.dealerIndex = 0;
-                    }
                     room.gameState.phase = 'ROUND_OVER';
                     Engine.startRound(room.gameState);
                     this.processForcedBids(room.gameState);
