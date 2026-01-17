@@ -99,6 +99,8 @@ function handleSwaps(gameState,playerIndex,swapCards){
                 return { success: true, message: "Swap completed, moving to dealer swap" };
             } else {
                 gameState.phase="TRICK";
+                gameState.currentPlayerIndex=gameState.dealerIndex;
+                moveToNextActivePlayer(gameState);
                 return { success: true, message: "All players swapped, dealer is out, starting tricks" };
             }
         }
