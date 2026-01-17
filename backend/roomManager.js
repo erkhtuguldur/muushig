@@ -136,7 +136,7 @@ class RoomManager {
                 
                 if(room.gameState.players.length < 2) {
                     room.status = 'LOBBY';
-                    room.gameState.phase = 'LOBBY';
+                    room.gameState = createGameState(room.gameState.players);
                     console.log('Not enough players, returning to lobby');
                 } 
                 else {
