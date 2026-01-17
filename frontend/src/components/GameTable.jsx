@@ -71,7 +71,7 @@ console.log("Player index:", player?.index);
                         const isPlaying=p.isIn;
                         const avatarColor = avatarColors[p.index%avatarColors.length];
                         return(
-                            <div key={p.id} className={`playerAvatar ${isDealer ? "dealer" : ""} ${isCurrentTurn? "currentTurn":""} ${isPlaying? "playerIn" : "playerOut"}`}>
+                            <div key={p.id} className={`playerAvatar ${isDealer ? "dealer" : ""} ${isCurrentTurn? "currentTurn":""} ${isPlaying? "" : "playerOut"}`}>
                                 <div className="playerScore">{p.score}</div>
                                 <div className="avatarCircle" style={{background:avatarColor}}></div>
                                 <div className="playerName">{p.name}</div>

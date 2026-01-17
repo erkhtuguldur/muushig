@@ -244,6 +244,9 @@
     z-index: 5;
 }
 
+.playerOut{
+    filter: grayscale();
+}
 
 .playerAvatar:nth-child(1) {
     top: -65px;
