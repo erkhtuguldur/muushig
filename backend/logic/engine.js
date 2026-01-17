@@ -158,7 +158,6 @@ function handlePlayCard(playerIndex,cardIndex,gameState){
     if(gameState.table.length==gameState.players.filter(p => p.isIn).length){
         gameState.phase="CLEANUP";
         systemMessage='Trick completed'
-        handleTrick(gameState);
     }
     else{
         moveToNextActivePlayer(gameState);

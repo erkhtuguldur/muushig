@@ -231,6 +231,10 @@ class RoomManager {
                 result = Engine.handlePlayCard(playerIndex, payload.cardIndex, room.gameState);
                 break;
                 
+            case 'PROCESSTRICK':
+                result = Engine.handleTrick(room.gameState);
+                break;
+                
             default:
                 return { success: false, message: "Invalid action type" };
         }

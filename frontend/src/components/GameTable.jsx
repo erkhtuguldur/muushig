@@ -1,10 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Card from "./Card.jsx";
 import "./GameTable.css";
 function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
     const [selectedCards,setSelectedCards]=useState([]);
+    useEffect(() => {
+        if (gameState.phase === 'CLEANUP') {
+            const timer = setTimeout(() => {
+                onGameAction('PROCESSTRICK', {});
+            }, 1500);
+            return () => clearTimeout(timer); 
+        }
+    }, [gameState.phase]);
 
-console.log("GameState players:", gameState.players.map(p => ({name: p.name, handLength: p.hand?.length})));
     const player=gameState.players.find(p=>p.name===playerName);
     const currentPlayer=gameState.players[gameState.currentPlayerIndex];
     const isMyTurn=currentPlayer?.name===playerName;
