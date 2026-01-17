@@ -25,6 +25,10 @@
 }
 
 .roomCode {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
     background: rgba(0, 0, 0, 0.3);
     padding: 15px;
     border-radius: 10px;
@@ -33,7 +37,15 @@
     font-size: 24px;
     font-weight: bold;
 }
-
+.copyRoomButton{
+    cursor: pointer;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    background-color: rgba(82, 82, 230, 0.849);
+    color: white;
+}
 .playerList {
     list-style: none;
     padding: 0;
