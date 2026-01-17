@@ -11,6 +11,7 @@ function startRound(gameState){
         for(let player of gameState.players){
             player.isIn = null;
             player.hand = [];
+            player.tricksWon = 0;
         }
         gameState.dealerIndex= gameState.dealerIndex==null ? 0: (gameState.dealerIndex+1)%gameState.players.length;
         gameState.deck=shuffle(createDeck());
