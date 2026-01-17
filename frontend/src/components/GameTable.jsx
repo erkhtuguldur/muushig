@@ -160,7 +160,7 @@ console.log("Player index:", player?.index);
                         )
                     }
                     {
-                        gameState.phase==="ROUND_OVER" &&(gameState.dealerIndex+1)%5===player?.index&& (
+                        gameState.phase==="ROUND_OVER" &&(gameState.dealerIndex+1)%gameState.players.length===player?.index&& (
                             <>
                                 <button onClick={handleDeal}>Deal next round</button>
                             </>
