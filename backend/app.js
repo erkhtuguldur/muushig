@@ -197,7 +197,7 @@ function filterStateForPlayer(gameState,playerIndex){
     const clientGameState = JSON.parse(JSON.stringify(gameState));
     for(let player of clientGameState.players){
         if(playerIndex!==player.index){
-            player.hand=[];
+            player.hand=Array(player.hand.length).fill(null);
         }
     }
     clientGameState.deck = new Array(clientGameState.deck.length).fill(null);

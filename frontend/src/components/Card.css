@@ -1,0 +1,30 @@
+
+.card{
+    width: 40px;
+    height: 60px;
+    border: 2px solid #333;
+    border-radius: 5px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.cardHidden{
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.card.selected {
+    transform: translateY(-10px);
+    border-color: #00ff00;
+    box-shadow: 0 4px 8px rgba(0, 255, 0, 0.5);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}

@@ -1,3 +1,4 @@
+import './Card.css';
 function Card({card, faceDown, selected, onClick}){
     if(faceDown){
         return <div className="card cardHidden"></div>
@@ -24,11 +25,11 @@ function Card({card, faceDown, selected, onClick}){
         }
         return symbol;
     }
-
+    const isRed=card.suit==="Hearts" ||card.suit==="Diamonds";
     return (
         <div className={`card ${selected ? "selected":""}`} onClick={onClick}>
             <span>{card.label}</span>
-            <span>{getSuitSymbol(card.suit)}</span>
+            <span style={{color:isRed?"red":"black"}}>{getSuitSymbol(card.suit)}</span>
         </div>
     )
 

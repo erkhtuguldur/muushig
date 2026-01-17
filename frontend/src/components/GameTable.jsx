@@ -1,7 +1,10 @@
 import { useState } from "react";
-import Card from "./Card.jsx"
+import Card from "./Card.jsx";
+import "./GameTable.css";
 function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
     const [selectedCards,setSelectedCards]=useState([]);
+
+console.log("GameState players:", gameState.players.map(p => ({name: p.name, handLength: p.hand?.length})));
     const player=gameState.players.find(p=>p.name===playerName);
     const currentPlayer=gameState.players[gameState.currentPlayerIndex];
     const isMyTurn=currentPlayer?.name===playerName;
@@ -44,7 +47,6 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
     console.log("Phase:", gameState.phase);
 console.log("Next dealer index:", gameState.nextDealerIndex);
 console.log("Player index:", player?.index);
-
     return(
         <div className="gameContainer">
             <div className="tableArea">
@@ -60,7 +62,7 @@ console.log("Player index:", player?.index);
                                 <div className="avatarCircle" style={{background:avatarColor}}></div>
                                 <div className="playerName">{p.name}</div>
                                 <div className="playerCards">
-                                    {Array(p.hand?.length||0).fill(0).map((value ,index)=>(
+                                    {p.name!==playerName&&Array(p.hand?.length||0).fill(0).map((value ,index)=>(
                                         <Card key={index} faceDown/>
                                     ))}
                                 </div>
@@ -71,7 +73,7 @@ console.log("Player index:", player?.index);
 
                 <div className="tableCenter">
                    <div className="deckContainer">
-                        {gameState.deck.length >0 &&(
+                        {gameState.deck.length >0 &&(gameState.phase === "BID" || gameState.phase === "SWAP" || gameState.phase === "DEALERSWAP")&&(
                             <>
                                 <Card faceDown />
                                 <div className="deckCount">{gameState.deck.length}</div>
@@ -79,7 +81,7 @@ console.log("Player index:", player?.index);
                         )}
                     </div> 
                    <div className="revealedTrump">
-                        {gameState.revealedTrump && (
+                        {gameState.revealedTrump && (gameState.phase === "BID" || gameState.phase === "SWAP" || gameState.phase === "DEALERSWAP")&&(
                             <Card card={gameState.revealedTrump}/>
                         )
                         }
