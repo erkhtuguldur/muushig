@@ -10,6 +10,7 @@ function App(){
     const [gameState,setGameState]=useState(null);
     const [error,setError]=useState(null);
     const ws=useRef(null);
+    const WS_URL = import.meta.env.VITE_WS_URL || "ws://localhost:8080";
 
     useEffect(()=>{
         connectToServer();
@@ -17,8 +18,7 @@ function App(){
     },[]);
 
     function connectToServer(){
-        ws.current=new WebSocket('ws://localhost:8080');
-
+        ws.current = new WebSocket(WS_URL);
         ws.current.onopen=()=>{
             console.log("Connected");
             setConnected(true);
