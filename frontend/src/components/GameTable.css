@@ -316,14 +316,16 @@
         --table-width: 500px;
         --table-height: 400px;
 
+        padding: 5px;
+    }
 
-        padding: 10px;
-
+    .tableArea {
+        margin-bottom: 10px;
     }
 
     .playersContainer {
-        width: 50vw;
-        height: 70vh;
+        width: 80vw;
+        height: 50vh;
         max-width: var(--table-width);
         max-height: var(--table-height);
     }
