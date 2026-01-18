@@ -91,7 +91,17 @@ console.log("Player index:", player?.index);
                 </div>
 
                 <div className="tableCenter">
+                    {gameState.trumpSuit && gameState.phase!=="LOBBY" && gameState.phase!=="ROUND_OVER" &&(
+                                <div className={`trumpContainer ${(gameState.trumpSuit=="Hearts" || gameState.trumpSuit=="Hearts") ? "red" :"black"}`}>
+                                    {gameState.trumpSuit=="Hearts" && "♥"}
+                                    {gameState.trumpSuit=="Diamonds" && "♦"}
+                                    {gameState.trumpSuit=="Spades" && "♠"}
+                                    {gameState.trumpSuit=="Clubs" && "♣"}
+                                </div>
+
+                        )}
                    <div className="deckContainer">
+                        
                         {gameState.deck.length >0 &&(gameState.phase === "BID" || gameState.phase === "SWAP" || gameState.phase === "DEALERSWAP")&&(
                             <>
                                 <Card faceDown />

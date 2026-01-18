@@ -211,6 +211,23 @@
     justify-content: center;
 }
 
+.trumpContainer{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 4rem;
+    font-weight: bold;
+    z-index: -1;
+}
+
+.trumpContainer.red {
+    color: #b41919;
+}
+
+.trumpContainer.black {
+    color: #000000;
+}
 .actions button:hover {
     transform: scale(1.05);
 }
