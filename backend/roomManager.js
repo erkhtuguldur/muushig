@@ -58,7 +58,7 @@ class RoomManager {
         if(room.gameState.players.length>=5){
             return {success:false, message:"Room full (max 5 players)"};
         }
-        else if(!room.status=="LOBBY"){
+        else if(room.status !== "LOBBY"){
             return {success:false, message:"Can't join the room while a game is active"};
         }
         else{
