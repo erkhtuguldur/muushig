@@ -255,7 +255,7 @@ function handleTrick(gameState){
 
 function checkGameWinner(gameState) {
     for (let player of gameState.players) {
-        if (player.score >= 1) {
+        if (player.score >= 15) {
             gameState.winner = player;
             gameState.phase = "GAME_OVER";
             return true;
