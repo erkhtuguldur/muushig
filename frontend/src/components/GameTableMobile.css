@@ -1,0 +1,122 @@
+
+@media (max-width: 768px) {
+    .playerArea {
+        padding-bottom: max(80px, env(safe-area-inset-bottom));
+    }
+    .gameContainer {
+        --card-width: 40px;
+        --card-height: 60px;
+
+        --trick-card-width: calc(var(--card-width)*0.5);
+        --trick-card-height: calc(var(--card-width)*0.5);;
+
+        --avatar-size: 40px;
+        
+        --table-width: 500px;
+        --table-height: 400px;
+
+        padding: 5px;
+    }
+
+    .tableArea {
+        margin-bottom: 10px;
+    }
+
+    .playersContainer {
+        width: 80vw;
+        height: 50vh;
+        max-width: var(--table-width);
+        max-height: var(--table-height);
+    }
+    
+    .avatarCircle {
+        width: var(--avatar-size);
+        height: var(--avatar-size);
+        font-size: 12px;
+    }
+    
+    .playerName {
+        font-size: 11px;
+    }
+    
+    .playerScore {
+        font-size: 10px;
+        padding: 2px 5px;
+    }
+    
+    .card {
+        width: var(--card-width);
+        height: var(--card-height);
+        font-size: 15px;
+    }
+    
+    .playerHand {
+        gap: 5px;
+    }
+    
+    .actions button {
+        padding: 12px 16px;
+        font-size: 14px;
+        min-width: 80px;
+    }
+    
+    .playerCards .card {
+        width: 20px;
+        height: 30px;
+        font-size: 10px;
+    }
+    .playerAvatar:nth-child(1) {
+        top: -30px;
+    }
+
+    .playerAvatar:nth-child(2) {
+        right: -70px;
+        top: 100px;
+    }
+
+    .playerAvatar:nth-child(3) {
+        bottom: -30px;
+        right: 0%;
+    }
+
+    .playerAvatar:nth-child(4) {
+        bottom: -30px;
+        left: 0%;
+    }
+
+    .playerAvatar:nth-child(5) {
+        left: -70px;
+        top: 100px;
+    }
+
+    .leaveRoomButton {
+    top: 20px;
+    right: 20px;
+    padding: 5px 10px;
+    font-size: 0.7rem;
+}
+
+.gameOverModal {
+        padding: 25px;
+    }
+
+    .winnerTitle {
+        font-size: 1.8rem;
+    }
+
+    .winnerName {
+        font-size: 1.5rem;
+    }
+
+    .scoreRow {
+        padding: 10px;
+    }
+
+    .playerNameScore {
+        font-size: 1rem;
+    }
+
+    .playerScoreValue {
+        font-size: 1rem;
+    }
+}

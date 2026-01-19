@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import Card from "./Card.jsx";
 import "./GameTable.css";
+import "./GameTableMobile.css";
+import "./GameTableResults.css";
+import "./GameTableTable.css";
 function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
     const [selectedCards,setSelectedCards]=useState([]);
     useEffect(() => {
@@ -57,11 +60,42 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
         onGameAction("STARTROUND",{});
     }
 
-    console.log("Phase:", gameState.phase);
-console.log("Next dealer index:", gameState.nextDealerIndex);
-console.log("Player index:", player?.index);
+    const handleReturnToLobby = () => {
+        onGameAction('GOBACKTOLOBBY', {});
+    };
+    
+    const sortedPlayers = [...gameState.players].sort((a, b) => b.score - a.score);
+    const isHost = player?.index === 0;
+
     return(
         <div className="gameContainer">
+            {gameState.phase === "GAME_OVER" && (
+                <div className="modalOverlay">
+                    <div className="gameOverModal">
+                        <h1 className="winnerTitle">Game Over</h1>
+                        <h2 className="winnerName">{gameState.winner.name} Wins</h2>
+                        
+                        <div className="finalScores">
+                            <h3>Final Scores</h3>
+                            {sortedPlayers.map((p, index) => (
+                                <div key={p.id} className={`scoreRow ${index === 0 ? "firstPlace" : ""}`}>
+                                    <span className="rank">#{index + 1}</span>
+                                    <span className="playerNameScore">{p.name}</span>
+                                    <span className="playerScoreValue">{p.score} points</span>
+                                </div>
+                            ))}
+                        </div>
+                        
+                        {isHost ? (
+                            <button className="returnButton" onClick={handleReturnToLobby}>
+                                Return to Lobby
+                            </button>
+                        ) : (
+                            <p className="waitingText">Waiting for host's action...</p>
+                        )}
+                    </div>
+                </div>
+            )}
             <button onClick={onLeaveRoom} className="leaveRoomButton">Leave room</button>
             <div className="tableArea">
                 <div className="playersContainer">

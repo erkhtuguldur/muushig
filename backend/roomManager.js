@@ -234,7 +234,18 @@ class RoomManager {
             case 'PROCESSTRICK':
                 result = Engine.handleTrick(room.gameState);
                 break;
-                
+            
+            case 'GOBACKTOLOBBY':
+                if(playerIndex !== 0) {
+                    return { success: false, message: "Only host can return to lobby" };
+                }
+                result = Engine.goToLobby(room.gameState);
+                if(result.success) {
+                    room.status = 'LOBBY';
+                    room.gameState = createGameState(room.gameState.players);
+                }
+                break    
+
             default:
                 return { success: false, message: "Invalid action type" };
         }

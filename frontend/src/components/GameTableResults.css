@@ -1,0 +1,124 @@
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.gameOverModal {
+    background: linear-gradient( #667eea 0%, #764ba2 100%);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.winnerTitle {
+    color: #FFD700;
+    font-size: 2.5rem;
+}
+
+.winnerName {
+    color: white;
+    font-size: 2rem;
+    margin: 0 0 30px 0;
+}
+
+.finalScores {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.finalScores h3 {
+    color: white;
+    margin: 0 0 15px 0;
+    font-size: 1.3rem;
+}
+
+.scoreRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    margin: 8px 0;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: white;
+    transition: 0.2s;
+}
+
+.scoreRow:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateX(5px);
+}
+
+.scoreRow.firstPlace {
+    background: linear-gradient(90deg, rgba(255, 215, 0, 0.3) 0%, rgba(255, 215, 0, 0.1) 100%);
+    border: 2px solid #FFD700;
+}
+
+.rank {
+    font-weight: bold;
+    font-size: 1.2rem;
+    min-width: 40px;
+}
+
+.playerNameScore {
+    flex: 1;
+    text-align: left;
+    font-size: 1.1rem;
+    padding: 0 15px;
+}
+
+.playerScoreValue {
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: #FFD700;
+}
+
+.returnButton {
+    padding: 15px 40px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    background: linear-gradient( #28a745 0%, #20c997 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    width: 100%;
+}
+
+.returnButton:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+}
+
+.waitingText {
+    color: white;
+    font-size: 1.1rem;
+    margin: 0;
+    padding: 15px;
+}

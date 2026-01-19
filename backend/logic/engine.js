@@ -255,14 +255,22 @@ function handleTrick(gameState){
 
 function checkGameWinner(gameState) {
     for (let player of gameState.players) {
-        if (player.score >= 15) {
+        if (player.score >= 1) {
             gameState.winner = player;
-            gameState.phase = "LOBBY";
+            gameState.phase = "GAME_OVER";
             return true;
         }
     }
     return false;
 }
 
-export { startRound, handleBid, handleSwaps, handleDealerSwap, handlePlayCard, handleTrick, canPlayerBidOut };
+function goToLobby(gameState){
+    if(gameState.phase!=="GAME_OVER"){
+        return { success: false, message: "Game is not over" };
+    }
+    gameState.phase="LOBBY";
+    return  { success: true, message: "Back to lobby" };
+}
+
+export { startRound, handleBid, handleSwaps, handleDealerSwap, handlePlayCard, handleTrick, canPlayerBidOut,goToLobby };
 
