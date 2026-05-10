@@ -2,30 +2,64 @@ import { useState, useEffect,useRef } from "react";
 import HomeScreen from "./components/HomeScreen.jsx";
 import Lobby from "./components/Lobby.jsx";
 import GameTable from "./components/GameTable.jsx";
+import LoadingScreen from "./components/LoadingScreen.jsx";
 function App(){
     const [screen,setScreen]=useState("home");
     const [connected,setConnected]=useState(false);
+    const [connectionStatus,setConnectionStatus]=useState("connecting");
+    const [retryAttempt,setRetryAttempt]=useState(0);
     const [playerName,setPlayerName]=useState("");
     const [roomId,setRoomId]=useState("");
     const [gameState,setGameState]=useState(null);
     const [error,setError]=useState(null);
     const ws=useRef(null);
+    const reconnectTimer=useRef(null);
+    const shouldReconnect=useRef(true);
     const WS_URL = import.meta.env.VITE_WS_URL || "ws://localhost:8080";
 
     useEffect(()=>{
         connectToServer();
-        return ()=>ws.current.close();
+        return ()=>{
+            shouldReconnect.current=false;
+            clearTimeout(reconnectTimer.current);
+            ws.current?.close();
+        };
     },[]);
 
+    function scheduleReconnect(){
+        if(!shouldReconnect.current) return;
+
+        clearTimeout(reconnectTimer.current);
+        setConnectionStatus("reconnecting");
+        setRetryAttempt(previousAttempt => {
+            const nextAttempt=previousAttempt+1;
+            const delay=Math.min(1000 * nextAttempt, 5000);
+            reconnectTimer.current=setTimeout(connectToServer, delay);
+            return nextAttempt;
+        });
+    }
+
     function connectToServer(){
+        clearTimeout(reconnectTimer.current);
+        setConnectionStatus(retryAttempt > 0 ? "reconnecting" : "connecting");
+
         ws.current = new WebSocket(WS_URL);
         ws.current.onopen=()=>{
             console.log("Connected");
+            clearTimeout(reconnectTimer.current);
             setConnected(true);
+            setConnectionStatus("connected");
+            setRetryAttempt(0);
         }
         ws.current.onclose=()=>{
             console.log("Disconnected");
             setConnected(false);
+            scheduleReconnect();
+        }
+        ws.current.onerror=()=>{
+            console.log("Connection error");
+            setConnected(false);
+            ws.current?.close();
         }
         ws.current.onmessage =(event)=>{
             const data=JSON.parse(event.data);
@@ -124,11 +158,25 @@ function App(){
             });
     }
     function leaveRoom(){
+        shouldReconnect.current=false;
+        clearTimeout(reconnectTimer.current);
         ws.current.close();
         setScreen("home");
         setRoomId("");
         setGameState(null);
-        setTimeout(connectToServer,1000);
+        setConnectionStatus("connecting");
+        setRetryAttempt(0);
+        setTimeout(()=>{
+            shouldReconnect.current=true;
+            connectToServer();
+        },1000);
+    }
+
+    function retryConnection(){
+        shouldReconnect.current=true;
+        clearTimeout(reconnectTimer.current);
+        setRetryAttempt(0);
+        connectToServer();
     }
     function startGame(){
         sendMessage({ 
@@ -153,7 +201,7 @@ function App(){
                         </div>
                 </div>
             )}
-            {connected ? content : <p>Connecting to the server ...</p>}
+            {connected ? content : <LoadingScreen status={connectionStatus} attempt={retryAttempt} onRetry={retryConnection} />}
         </div>
     )
 }
