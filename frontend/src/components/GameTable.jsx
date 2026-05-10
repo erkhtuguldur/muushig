@@ -110,6 +110,7 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
                 <div className="playersContainer">
                     {gameState.players.map((p, seatIndex)=>{
                         const isDealer= gameState.dealerIndex===p.index;
+                        const isYou = p.name === playerName;
                         const isCurrentTurn=currentPlayer?.index===p.index;
                         const isPlaying=p.isIn;
                         const avatarColor = avatarColors[p.index%avatarColors.length];
@@ -122,7 +123,8 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
                             `seat-${seatIndex + 1}`,
                             isDealer ? "dealer" : "",
                             isCurrentTurn ? "currentTurn" : "",
-                            isPlaying ? "" : "playerOut"
+                            isPlaying ? "" : "playerOut",
+                            isYou ? "you" : ""
                         ].filter(Boolean).join(" ");
 
                         return(
@@ -134,6 +136,7 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
                                 <div className="playerMeta">
                                     <div className="playerName">{p.name}</div>
                                     <div className="playerBadges">
+                                        {isYou && <span className="playerBadge youBadge">You</span>}
                                         {isDealer && <span className="playerBadge dealerBadge">Dealer</span>}
                                         {isCurrentTurn && <span className="playerBadge turnBadge">Turn</span>}
                                         {!isPlaying && <span className="playerBadge outBadge">Out</span>}

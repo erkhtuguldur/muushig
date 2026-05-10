@@ -9,6 +9,7 @@
     --avatar-border: 3px;
 
     --dealer-color: #f6c453;
+    --you-color: #11e04f;
     --current-turn-color: #69dbff;
     --table-background: #0f6b4f;
     --table-border: rgba(235, 224, 197, 0.85);
@@ -155,6 +156,11 @@
 .dealerBadge {
     color: #2d2100;
     background: var(--dealer-color);
+}
+
+.youBadge {
+    color: #000000;
+    background: var(--you-color);
 }
 
 .turnBadge {
