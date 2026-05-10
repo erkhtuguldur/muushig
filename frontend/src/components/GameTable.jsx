@@ -18,7 +18,16 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
     const player=gameState.players.find(p=>p.name===playerName);
     const currentPlayer=gameState.players[gameState.currentPlayerIndex];
     const isMyTurn=currentPlayer?.name===playerName;
-    const avatarColors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A", "#98D8C8"];
+    const avatarColors = ["#d95d39", "#2a9d8f", "#457b9d", "#b56576", "#6d597a"];
+
+    function getPlayerInitials(name){
+        return name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(part => part[0]?.toUpperCase())
+            .join("");
+    }
 
     function toggleCard(cardIndex){
         if(gameState.phase==="DEALERSWAP"|| gameState.phase==="TRICK"){
@@ -99,25 +108,53 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
             <button onClick={onLeaveRoom} className="leaveRoomButton">Leave room</button>
             <div className="tableArea">
                 <div className="playersContainer">
-                    {gameState.players.map((p)=>{
+                    {gameState.players.map((p, seatIndex)=>{
                         const isDealer= gameState.dealerIndex===p.index;
                         const isCurrentTurn=currentPlayer?.index===p.index;
                         const isPlaying=p.isIn;
                         const avatarColor = avatarColors[p.index%avatarColors.length];
+                        const hiddenHandCount=p.hand?.length || 0;
+                        const visibleHiddenCards=Math.min(hiddenHandCount, 4);
+                        const trickCount=p.tricksWon || 0;
+                        const visibleTrickCards=Math.min(trickCount, 4);
+                        const playerClasses=[
+                            "playerAvatar",
+                            `seat-${seatIndex + 1}`,
+                            isDealer ? "dealer" : "",
+                            isCurrentTurn ? "currentTurn" : "",
+                            isPlaying ? "" : "playerOut"
+                        ].filter(Boolean).join(" ");
+
                         return(
-                            <div key={p.id} className={`playerAvatar ${isDealer ? "dealer" : ""} ${isCurrentTurn? "currentTurn":""} ${isPlaying? "" : "playerOut"}`}>
+                            <div key={p.id} className={playerClasses}>
                                 <div className="playerScore">{p.score}</div>
-                                <div className="avatarCircle" style={{background:avatarColor}}></div>
-                                <div className="playerName">{p.name}</div>
+                                <div className="avatarCircle" style={{background:avatarColor}}>
+                                    {getPlayerInitials(p.name)}
+                                </div>
+                                <div className="playerMeta">
+                                    <div className="playerName">{p.name}</div>
+                                    <div className="playerBadges">
+                                        {isDealer && <span className="playerBadge dealerBadge">Dealer</span>}
+                                        {isCurrentTurn && <span className="playerBadge turnBadge">Turn</span>}
+                                        {!isPlaying && <span className="playerBadge outBadge">Out</span>}
+                                        {trickCount > 0 && <span className="playerBadge trickBadge">{trickCount} tricks</span>}
+                                    </div>
+                                </div>
                                 <div className="playerCards">
-                                    {p.name!==playerName&&Array(p.hand?.length||0).fill(0).map((value ,index)=>(
-                                        <Card key={index} faceDown/>
+                                    {p.name!==playerName&&Array(visibleHiddenCards).fill(0).map((value ,index)=>(
+                                        <Card key={index} faceDown className="opponentCardBack"/>
                                     ))}
+                                    {p.name!==playerName&&hiddenHandCount > visibleHiddenCards && (
+                                        <span className="cardCountBadge">+{hiddenHandCount - visibleHiddenCards}</span>
+                                    )}
                                 </div>
                                 <div className="wonTricks">
-                                    {Array(p.tricksWon || 0).fill(0).map((value,index)=>(
-                                        <Card key={index} faceDown className="wonTrick"/>
+                                    {Array(visibleTrickCards).fill(0).map((value,index)=>(
+                                        <Card key={index} faceDown className="wonTrickCard"/>
                                     ))}
+                                    {trickCount > visibleTrickCards && (
+                                        <span className="trickCountBadge">+{trickCount - visibleTrickCards}</span>
+                                    )}
                                 </div>
                             </div>
                         )
@@ -126,7 +163,7 @@ function GameTable({gameState,playerName,onGameAction,onLeaveRoom}){
 
                 <div className="tableCenter">
                     {gameState.trumpSuit && gameState.phase!=="LOBBY" && gameState.phase!=="ROUND_OVER" &&(
-                                <div className={`trumpContainer ${(gameState.trumpSuit=="Hearts" || gameState.trumpSuit=="Hearts") ? "red" :"black"}`}>
+                                <div className={`trumpContainer ${(gameState.trumpSuit=="Hearts" || gameState.trumpSuit=="Diamonds") ? "red" :"black"}`}>
                                     {gameState.trumpSuit=="Hearts" && "♥"}
                                     {gameState.trumpSuit=="Diamonds" && "♦"}
                                     {gameState.trumpSuit=="Spades" && "♠"}

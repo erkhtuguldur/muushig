@@ -3,18 +3,18 @@
     --card-height: 60px;
 
     --trick-card-width: calc(var(--card-width)*0.5);
-    --trick-card-height: calc(var(--card-height)*0.5);;
+    --trick-card-height: calc(var(--card-height)*0.5);
 
     --avatar-size: 60px;
     --avatar-border: 3px;
 
-    --dealer-color: gold;
-    --current-turn-color: #00ff00;
-    --table-background: rgba(255, 255, 255, 0.1);
-    --table-border: rgba(255, 255, 255, 0.3);
+    --dealer-color: #f6c453;
+    --current-turn-color: #69dbff;
+    --table-background: #0f6b4f;
+    --table-border: rgba(235, 224, 197, 0.85);
     
-    --table-width: 700px;
-    --table-height: 500px;
+    --table-width: min(760px, 78vw);
+    --table-height: min(500px, 58vh);
     
     --gap-small: 5px;
     --gap-medium: 10px;
@@ -24,9 +24,12 @@
     height: 100vh;
     display: flex;
     flex-direction: column;
-    background: linear-gradient( #04729e 0%, #918686 100%);
+    background:
+        radial-gradient(circle at 50% 30%, rgba(252, 211, 77, 0.14), transparent 22%),
+        linear-gradient(145deg, #102a43 0%, #243b53 50%, #1f2933 100%);
     padding: 20px;
     box-sizing: border-box;
+    overflow: hidden;
 }
 
 
@@ -35,12 +38,19 @@
     width: var(--table-width);
     height: var(--table-height);
     border-radius: 50%;
-    background: var(--table-background);
-    border: 3px solid var(--table-border);
+    background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.12), transparent 28%),
+        repeating-radial-gradient(ellipse at center, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 8px),
+        linear-gradient(145deg, #13795b 0%, var(--table-background) 55%, #094734 100%);
+    border: 9px solid var(--table-border);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.42),
+        inset 0 0 0 10px rgba(71, 42, 22, 0.48),
+        inset 0 16px 32px rgba(255, 255, 255, 0.08),
+        inset 0 -24px 40px rgba(0, 0, 0, 0.32);
 }
 
 .playerAvatar {
@@ -48,65 +58,194 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--gap-small);
+    gap: 4px;
+    min-width: 140px;
+    padding: 7px 10px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.64);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(6px);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 .avatarCircle {
     width: var(--avatar-size);
-    height: var(--avatar-size);;
+    height: var(--avatar-size);
     border-radius: 50%;
-    border: var(--avatar-border) solid white;
+    border: var(--avatar-border) solid rgba(255, 255, 255, 0.88);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: bold;
     color: white;
+    font-size: 18px;
+    letter-spacing: 0;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.18);
 }
 
 .playerAvatar.dealer .avatarCircle {
-    border-color: gold;
-    box-shadow: 0 0 10px gold;
+    border-color: var(--dealer-color);
+    box-shadow:
+        0 0 0 3px rgba(246, 196, 83, 0.22),
+        0 0 18px rgba(246, 196, 83, 0.5),
+        inset 0 -10px 18px rgba(0, 0, 0, 0.18);
+}
+
+.playerAvatar.currentTurn {
+    border-color: rgba(105, 219, 255, 0.76);
+    box-shadow:
+        0 0 0 3px rgba(105, 219, 255, 0.15),
+        0 18px 30px rgba(0, 0, 0, 0.32);
 }
 
 .playerAvatar.currentTurn .avatarCircle {
-    border-width: 5px;
-    border-color: #00ff00;
+    border-width: 4px;
+    border-color: var(--current-turn-color);
 }
 
+.playerAvatar.currentTurn::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 2px solid rgba(105, 219, 255, 0.45);
+    border-radius: 18px;
+    animation: turnPulse 1.5s ease-in-out infinite;
+    pointer-events: none;
+}
 
 .playerName {
     color: white;
     font-size: 14px;
     font-weight: 600;
     text-align: center;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.playerMeta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+}
+
+.playerBadges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    min-height: 18px;
+}
+
+.playerBadge {
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: white;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.dealerBadge {
+    color: #2d2100;
+    background: var(--dealer-color);
+}
+
+.turnBadge {
+    color: #082f49;
+    background: var(--current-turn-color);
+}
+
+.outBadge {
+    background: rgba(148, 163, 184, 0.55);
+}
+
+.trickBadge {
+    background: rgba(20, 184, 166, 0.7);
 }
 
 .playerScore {
     position: absolute;
-    top: -25px;
-    background: rgba(0, 0, 0, 0.7);
+    top: -13px;
+    right: 12px;
+    background: rgba(8, 13, 23, 0.88);
     color: white;
-    padding: 3px 8px;
-    border-radius: 10px;
+    padding: 4px 9px;
+    border-radius: 999px;
     font-size: 12px;
     font-weight: bold;
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .playerCards {
     display: flex;
-    gap: 3px;
-    margin-top: 5px;
+    gap: 0;
+    margin-top: 2px;
+    justify-content: center;
+    align-items: center;
+    min-height: 25px;
+    max-width: 96px;
+    flex-wrap: nowrap;
+}
+
+.playerCards .card {
+    width: 18px;
+    height: 27px;
+    flex: 0 0 auto;
+    border-radius: 4px;
+}
+
+.playerCards .card + .card {
+    margin-left: -9px;
+}
+
+.playerCards .cardBackPattern,
+.wonTricks .cardBackPattern {
+    width: 10px;
+    height: 15px;
+    border-width: 1px;
+}
+
+.cardCountBadge,
+.trickCountBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    margin-left: 5px;
+    padding: 0 5px;
+    border-radius: 999px;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.trickCountBadge {
+    color: #2d2100;
+    background: #f6c453;
 }
 
 .playerArea{
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* justify-content: center; */
     gap: 15px;
-    padding: 10px;
-    background-color: rgba(0, 0, 0,0.5);
-    border-radius: 15px;
+    padding: 14px 18px;
+    background: rgba(8, 13, 23, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(8px);
+    z-index: 20;
 }
 
 .playerHand {
@@ -168,36 +307,48 @@
 }
 
 .playerOut{
-    filter: grayscale();
+    opacity: 0.62;
+    filter: grayscale(0.8);
 }
 
-.playerAvatar:nth-child(1) {
-    top: -65px;
+.playerAvatar.seat-1 {
+    top: -78px;
     left: 50%;
     transform: translateX(-50%);
 }
 
-.playerAvatar:nth-child(2) {
-    top: 50%;
-    right: -80px;
+.playerAvatar.seat-2 {
+    top: 16%;
+    right: -104px;
     transform: translateY(-50%);
 }
 
-.playerAvatar:nth-child(3) {
-    bottom: -40px;
-    right: 25%;
+.playerAvatar.seat-3 {
+    bottom: -72px;
+    right: 20%;
     transform: translateX(50%);
 }
 
-.playerAvatar:nth-child(4) {
-    bottom: -40px;
-    left: 25%;
+.playerAvatar.seat-4 {
+    bottom: -72px;
+    left: 20%;
     transform: translateX(-50%);
 }
 
-.playerAvatar:nth-child(5) {
-    top: 50%;
-    left: -80px;
+.playerAvatar.seat-5 {
+    top: 16%;
+    left: -104px;
     transform: translateY(-50%);
 }
 
+@keyframes turnPulse {
+    0%, 100% {
+        opacity: 0.35;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.8;
+        transform: scale(1.035);
+    }
+}

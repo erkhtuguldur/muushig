@@ -15,11 +15,11 @@ function getSuitSymbol(suit){
     }
 }
 
-function Card({card, faceDown, selected, onClick}){
+function Card({card, faceDown, selected, onClick, className=""}){
     if(faceDown){
         return (
             <div
-                className="card cardHidden"
+                className={`card cardHidden ${className}`.trim()}
                 aria-label="Face-down card"
                 role="img"
             >
@@ -36,7 +36,8 @@ function Card({card, faceDown, selected, onClick}){
         "cardFace",
         selected ? "selected" : "",
         isRed ? "redSuit" : "blackSuit",
-        isInteractive ? "interactive" : ""
+        isInteractive ? "interactive" : "",
+        className
     ].filter(Boolean).join(" ");
 
     return (
