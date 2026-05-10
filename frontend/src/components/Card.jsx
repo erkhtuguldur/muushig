@@ -1,35 +1,67 @@
 import './Card.css';
+
+function getSuitSymbol(suit){
+    switch(suit){
+        case "Hearts":
+            return "♥";
+        case "Diamonds":
+            return "♦";
+        case "Clubs":
+            return "♣";
+        case "Spades":
+            return "♠";
+        default:
+            return "?";
+    }
+}
+
 function Card({card, faceDown, selected, onClick}){
     if(faceDown){
-        return <div className="card cardHidden"></div>
+        return (
+            <div
+                className="card cardHidden"
+                aria-label="Face-down card"
+                role="img"
+            >
+                <div className="cardBackPattern" />
+            </div>
+        )
     }
 
-    function getSuitSymbol(suit){
-        let symbol;
-        switch(suit){
-            case "Hearts":
-                symbol="♥";
-                break;
-            case "Diamonds":
-                symbol="♦";
-                break;
-            case "Clubs":
-                symbol="♣";
-                break;
-            case "Spades":
-                symbol="♠";
-                break;
-            default:
-                symbol="?";
-                break;
-        }
-        return symbol;
-    }
-    const isRed=card.suit==="Hearts" ||card.suit==="Diamonds";
+    const suitSymbol=getSuitSymbol(card.suit);
+    const isRed=card.suit==="Hearts" || card.suit==="Diamonds";
+    const isInteractive=Boolean(onClick);
+    const cardClasses=[
+        "card",
+        "cardFace",
+        selected ? "selected" : "",
+        isRed ? "redSuit" : "blackSuit",
+        isInteractive ? "interactive" : ""
+    ].filter(Boolean).join(" ");
+
     return (
-        <div className={`card ${selected ? "selected":""}`} onClick={onClick}>
-            <span>{card.label}</span>
-            <span style={{color:isRed?"red":"black"}}>{getSuitSymbol(card.suit)}</span>
+        <div
+            className={cardClasses}
+            onClick={onClick}
+            role={isInteractive ? "button" : "img"}
+            tabIndex={isInteractive ? 0 : undefined}
+            aria-label={`${card.label} of ${card.suit}`}
+            onKeyDown={(event)=>{
+                if(isInteractive && (event.key==="Enter" || event.key===" ")){
+                    event.preventDefault();
+                    onClick();
+                }
+            }}
+        >
+            <div className="cardCorner topCorner">
+                <span>{card.label}</span>
+                <span>{suitSymbol}</span>
+            </div>
+            <div className="cardSuit">{suitSymbol}</div>
+            <div className="cardCorner bottomCorner">
+                <span>{card.label}</span>
+                <span>{suitSymbol}</span>
+            </div>
         </div>
     )
 
