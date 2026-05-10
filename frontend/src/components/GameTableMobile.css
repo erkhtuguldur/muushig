@@ -8,12 +8,12 @@
         --card-height: 60px;
 
         --trick-card-width: calc(var(--card-width)*0.5);
-        --trick-card-height: calc(var(--card-width)*0.5);;
+        --trick-card-height: calc(var(--card-width)*0.5);
 
         --avatar-size: 40px;
         
-        --table-width: 500px;
-        --table-height: 400px;
+        --table-width: 84vw;
+        --table-height: 46vh;
 
         padding: 5px;
     }
@@ -27,6 +27,13 @@
         height: 50vh;
         max-width: var(--table-width);
         max-height: var(--table-height);
+        border-width: 6px;
+    }
+
+    .playerAvatar {
+        min-width: 96px;
+        padding: 5px;
+        border-radius: 12px;
     }
     
     .avatarCircle {
@@ -37,11 +44,19 @@
     
     .playerName {
         font-size: 11px;
+        max-width: 84px;
+    }
+
+    .playerBadge {
+        font-size: 9px;
+        padding: 2px 5px;
     }
     
     .playerScore {
         font-size: 10px;
         padding: 2px 5px;
+        top: -9px;
+        right: 6px;
     }
     
     .card {
@@ -61,48 +76,72 @@
     }
     
     .playerCards .card {
-        width: 20px;
-        height: 30px;
+        width: 14px;
+        height: 21px;
         font-size: 10px;
+    }
+
+    .playerCards .card + .card {
+        margin-left: -7px;
     }
     
     .playerCards {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         justify-content: center;
-        max-width: 100px;
+        max-width: 64px;
+        min-height: 21px;
     }
     
     .wonTricks {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         justify-content: center;
-        max-width: 60px;
+        max-width: 64px;
+        min-height: 18px;
+    }
+
+    .wonTricks .card {
+        width: 14px;
+        height: 19px;
+    }
+
+    .wonTricks .card + .card {
+        margin-left: -7px;
+    }
+
+    .cardCountBadge,
+    .trickCountBadge {
+        min-width: 18px;
+        height: 16px;
+        margin-left: 3px;
+        padding: 0 4px;
+        font-size: 9px;
     }
     
-    .playerAvatar:nth-child(1) {
-        top: -35px;
+    .playerAvatar.seat-1 {
+        top: -54px;
         left: 50%;
         transform: translateX(-50%);
     }
 
-    .playerAvatar:nth-child(2) {
-        right: -45px;
-        top: 50%;
+    .playerAvatar.seat-2 {
+        right: -62px;
+        top: 20%;
         transform: translateY(-50%);
     }
 
-    .playerAvatar:nth-child(3) {
-        bottom: -35px;
-        right: 10%;
+    .playerAvatar.seat-3 {
+        bottom: -58px;
+        right: 14%;
     }
 
-    .playerAvatar:nth-child(4) {
-        bottom: -35px;
-        left: 10%;
+    .playerAvatar.seat-4 {
+        bottom: -58px;
+        left: 14%;
     }
 
-    .playerAvatar:nth-child(5) {
-        left: -45px;
-        top: 50%;
+    .playerAvatar.seat-5 {
+        left: -62px;
+        top: 20%;
         transform: translateY(-50%);
     }
 
