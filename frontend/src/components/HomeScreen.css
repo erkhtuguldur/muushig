@@ -1,89 +1,374 @@
 .homeContainer {
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+    overflow: auto;
+    background:
+        radial-gradient(circle at 18% 20%, rgba(246, 196, 83, 0.18), transparent 26%),
+        radial-gradient(circle at 82% 16%, rgba(42, 157, 143, 0.2), transparent 24%),
+        linear-gradient(145deg, #064d67 0%, #04729e 46%, #756f76 100%);
+    color: white;
+    padding: 28px;
+}
+
+.homeShell {
+    width: min(1120px, 100%);
+    min-height: calc(100vh - 56px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: 1fr auto;
+    gap: 22px;
     align-items: center;
-    justify-content: center;
-    background: linear-gradient( #04729e 0%, #918686 100%);
-    padding: 20px;
 }
 
-.homeContainer h2 {
-    color: white;
-    font-size: 48px;
-    margin-bottom: 30px;
-    text-align: center;
+.heroSection {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 300px);
+    gap: 28px;
+    align-items: center;
 }
 
-#buttonsContainer {
+.heroCopy {
+    max-width: 620px;
+    z-index: 1;
+}
+
+.eyebrow {
+    margin-bottom: 12px;
+    color: #f6c453;
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+.heroCopy h1 {
+    margin: 0;
+    font-size: clamp(3.3rem, 8vw, 6.6rem);
+    line-height: 0.9;
+    letter-spacing: 0;
+    text-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
+}
+
+.heroSubtitle {
+    max-width: 35rem;
+    margin-top: 18px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 1.08rem;
+    font-weight: 650;
+    line-height: 1.55;
+}
+
+.featureLine {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 22px;
+}
+
+.featureLine span {
+    padding: 8px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(5, 34, 47, 0.34);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
+.tablePreview {
+    min-height: 320px;
+    display: grid;
+    place-items: center;
+}
+
+.feltOval {
+    position: relative;
+    width: min(300px, 82vw);
+    aspect-ratio: 1.12;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.08), transparent 45%),
+        linear-gradient(145deg, #1f8f7d, #0d5f67);
+    border: 12px solid rgba(12, 38, 48, 0.64);
+    box-shadow:
+        inset 0 0 38px rgba(0, 0, 0, 0.22),
+        0 22px 50px rgba(0, 0, 0, 0.26);
+}
+
+
+
+.decorCard {
+    position: absolute;
+    width: 82px;
+    height: 118px;
     display: flex;
     flex-direction: column;
-    gap: 15px;
-    min-width: 300px;
+    justify-content: space-between;
+    padding: 10px;
+    border-radius: 8px;
+    background: #fffaf0;
+    color: #1f2937;
+    font-size: 1.15rem;
+    font-weight: 950;
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.25);
 }
 
-#buttonsContainer button {
-    padding: 15px 30px;
-    font-size: 18px;
-    font-weight: bold;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: 0.2s;
+.decorCard span:last-child {
+    align-self: flex-end;
+    font-size: 1.55rem;
+}
+
+.cardOne {
+    top: 48px;
+    left: 66px;
+    color: #b91c1c;
+    transform: rotate(-13deg);
+}
+
+.cardTwo {
+    top: 84px;
+    left: 126px;
+    transform: rotate(4deg);
+}
+
+.cardThree {
+    top: 50px;
+    left: 185px;
+    color: #b91c1c;
+    transform: rotate(16deg);
+}
+
+
+.playPanel {
+    width: 100%;
+    padding: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    background: rgba(7, 38, 52, 0.62);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+    backdrop-filter: blur(14px);
+}
+
+.panelHeader {
+    margin-bottom: 18px;
+}
+
+.panelHeader h2 {
+    margin: 0;
     color: white;
+    font-size: 1.5rem;
+    line-height: 1.1;
 }
 
-#createRoomButton {
-    background: #28a745;
+.panelHeader p {
+    margin-top: 8px;
+    color: rgba(255, 255, 255, 0.74);
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.4;
 }
 
-#joinRoomButton {
-    background: #007bff;
+.homeActions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
-#buttonsContainer button:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+.homeActions button,
+.formContainer button {
+    min-height: 46px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.primaryActionButton,
+.formContainer button[type="submit"] {
+    background: #2a9d8f;
+    box-shadow: 0 10px 22px rgba(42, 157, 143, 0.25);
+}
+
+.secondaryActionButton {
+    background: #457b9d;
+    box-shadow: 0 10px 22px rgba(69, 123, 157, 0.24);
+}
+
+.backButton,
+.formContainer button[type="button"] {
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.homeActions button:hover,
+.formContainer button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.28);
 }
 
 .formContainer {
     display: flex;
     flex-direction: column;
-    gap: 15px;
-    min-width: 300px;
+    gap: 10px;
+}
+
+.formContainer label {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.84rem;
+    font-weight: 850;
 }
 
 .formContainer input {
-    padding: 12px;
-    border: none;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 13px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 8px;
-    font-size: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #15242b;
+    font-size: 1rem;
 }
 
-.formContainer button {
-    padding: 12px;
-    font-size: 16px;
-    font-weight: bold;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: 0.2s;
-    color: white;
-}
-
-.formContainer button[type="button"] {
-    background: #1d3850;
-}
-
-.formContainer button[type="submit"] {
-    background: #28a745;
-}
-
-.formContainer button:hover {
-    transform: scale(1.05);
+.formContainer input:focus {
+    outline: 3px solid rgba(246, 196, 83, 0.4);
+    border-color: #f6c453;
 }
 
 .formContainer button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.infoGrid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.infoGrid article {
+    min-height: 104px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.11);
+}
+
+.infoGrid h3 {
+    margin: 0;
+    color: #f6c453;
+    font-size: 1rem;
+    line-height: 1.2;
+}
+
+.infoGrid p {
+    margin-top: 8px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.9rem;
+    font-weight: 650;
+    line-height: 1.42;
+}
+
+@media (max-width: 920px) {
+    .homeContainer {
+        padding: 22px;
+    }
+
+    .homeShell {
+        min-height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .heroSection {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .tablePreview {
+        min-height: 260px;
+        order: -1;
+    }
+
+    .feltOval {
+        width: min(290px, 78vw);
+    }
+
+    .playPanel {
+        max-width: 520px;
+    }
+}
+
+@media (max-width: 640px) {
+    .homeContainer {
+        padding: 16px;
+    }
+
+    .homeShell {
+        gap: 16px;
+    }
+
+    .heroCopy h1 {
+        font-size: clamp(3rem, 18vw, 4.6rem);
+    }
+
+    .heroSubtitle {
+        font-size: 0.98rem;
+    }
+
+    .featureLine span {
+        font-size: 0.78rem;
+    }
+
+    .tablePreview {
+        min-height: 216px;
+    }
+
+    .feltOval {
+        width: min(248px, 82vw);
+        border-width: 9px;
+    }
+
+    .decorCard {
+        width: 58px;
+        height: 84px;
+        padding: 8px;
+        font-size: 0.86rem;
+    }
+
+    .decorCard span:last-child {
+        font-size: 1.12rem;
+    }
+
+    .cardOne {
+        top: 34px;
+        left: 44px;
+    }
+
+    .cardTwo {
+        top: 62px;
+        left: 92px;
+    }
+
+    .cardThree {
+        top: 36px;
+        left: 139px;
+    }
+
+
+
+    .playPanel {
+        padding: 18px;
+    }
+
+    .infoGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .infoGrid article {
+        min-height: auto;
+    }
 }

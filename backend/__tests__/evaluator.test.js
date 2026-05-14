@@ -1,4 +1,4 @@
-import { getWinningCard } from '../backend/logic/evaluator.js';
+import { getWinningCard } from '../logic/evaluator.js';
 
 describe('Evaluator - getWinningCard', () => {
   test('Highest trump card wins', () => {
