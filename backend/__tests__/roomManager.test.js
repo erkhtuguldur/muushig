@@ -1,4 +1,4 @@
-import { roomManager } from '../backend/roomManager.js';
+import { roomManager } from '../roomManager.js';
 
 describe('RoomManager', () => {
   beforeEach(() => {
@@ -29,6 +29,28 @@ describe('RoomManager', () => {
     
     expect(result.success).toBe(false);
     expect(result.message).toContain("doesn't exist");
+  });
+
+  test('createRoom rejects invalid player names', () => {
+    expect(roomManager.createRoom('', 'socket1').success).toBe(false);
+    expect(roomManager.createRoom('   ', 'socket1').success).toBe(false);
+    expect(roomManager.createRoom('A very very very long player name', 'socket1').success).toBe(false);
+  });
+
+  test('joinRoom rejects duplicate player names', () => {
+    const { roomId } = roomManager.createRoom('Alice', 'socket1');
+    const result = roomManager.joinRoom(roomId, 'Alice', 'socket2');
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('already taken');
+  });
+
+  test('joinRoom rejects invalid player names', () => {
+    const { roomId } = roomManager.createRoom('Alice', 'socket1');
+
+    expect(roomManager.joinRoom(roomId, '', 'socket2').success).toBe(false);
+    expect(roomManager.joinRoom(roomId, '   ', 'socket2').success).toBe(false);
+    expect(roomManager.joinRoom(roomId, 'A very very very long player name', 'socket2').success).toBe(false);
   });
 
   test('joinRoom rejects 6th player', () => {
@@ -82,5 +104,21 @@ describe('RoomManager', () => {
     
     expect(result.success).toBe(false);
     expect(result.message).toContain('host');
+  });
+
+  test('handleAction STARTGAME rejects when fewer than 2 players are in lobby', () => {
+    roomManager.createRoom('Alice', 'socket1');
+
+    const result = roomManager.handleAction('socket1', 'STARTGAME', {});
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('Not enough players');
+  });
+
+  test('handleAction rejects players that are not in a room', () => {
+    const result = roomManager.handleAction('missing-socket', 'STARTGAME', {});
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('not in a room');
   });
 });
