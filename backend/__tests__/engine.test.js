@@ -4,6 +4,22 @@ import { createGameState } from '../models/gameState.js';
 describe('Engine - Game Flow', () => {
   let gameState;
 
+  function bidAllPlayersIn() {
+    while (gameState.phase === 'BID') {
+      const result = Engine.handleBid(gameState, gameState.currentPlayerIndex, true);
+      expect(result.success).toBe(true);
+    }
+  }
+
+  function moveToSwapPhase() {
+    Engine.startRound(gameState);
+    bidAllPlayersIn();
+  }
+
+  function card(label, suit, value) {
+    return { label, suit, value };
+  }
+
   beforeEach(() => {
     const playersData = [
       { id: 1, name: 'Alice', socketId: 'sock1', index: 0 },
@@ -28,12 +44,7 @@ describe('Engine - Game Flow', () => {
   test('handleBid accepts all players bidding in', () => {
     Engine.startRound(gameState);
     
-    // Bid sequentially for each player
-    for (let i = 0; i < 5; i++) {
-      const currentPlayer = (gameState.dealerIndex + 1 + i) % 5;
-      const result = Engine.handleBid(gameState, currentPlayer, true);
-      expect(result.success).toBe(true);
-    }
+    bidAllPlayersIn();
     
     expect(gameState.phase).toBe('SWAP');
   });
@@ -47,18 +58,103 @@ describe('Engine - Game Flow', () => {
   });
 
   test('handleSwaps accepts valid swap', () => {
-    Engine.startRound(gameState);
-    
-    // Bid sequentially
-    for (let i = 0; i < 5; i++) {
-      const currentPlayer = (gameState.dealerIndex + 1 + i) % 5;
-      Engine.handleBid(gameState, currentPlayer, true);
-    }
+    moveToSwapPhase();
     
     // First non-dealer player swaps
-    const firstSwapper = (gameState.dealerIndex + 1) % 5;
-    const result = Engine.handleSwaps(gameState, firstSwapper, [0, 1]);
+    const result = Engine.handleSwaps(gameState, gameState.currentPlayerIndex, [0, 1]);
     expect(result.success).toBe(true);
+  });
+
+  test('handleSwaps rejects duplicate card indices', () => {
+    moveToSwapPhase();
+
+    const result = Engine.handleSwaps(gameState, gameState.currentPlayerIndex, [0, 0]);
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('Duplicate');
+  });
+
+  test('handleSwaps rejects out-of-bounds card indices', () => {
+    moveToSwapPhase();
+
+    const result = Engine.handleSwaps(gameState, gameState.currentPlayerIndex, [99]);
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('out of bounds');
+  });
+
+  test('handlePlayCard rejects invalid card index', () => {
+    gameState.phase = 'TRICK';
+    gameState.currentPlayerIndex = 0;
+    gameState.players[0].hand = [card('A', 'Hearts', 14)];
+
+    const result = Engine.handlePlayCard(0, 9, gameState);
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('Invalid card index');
+  });
+
+  test('handlePlayCard enforces following suit when possible', () => {
+    gameState.phase = 'TRICK';
+    gameState.trumpSuit = 'Spades';
+    gameState.currentPlayerIndex = 1;
+    gameState.table = [{ card: card('10', 'Hearts', 10), playerIndex: 0 }];
+    gameState.players[1].hand = [
+      card('A', 'Clubs', 14),
+      card('K', 'Hearts', 13)
+    ];
+
+    const result = Engine.handlePlayCard(1, 0, gameState);
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('Card not allowed');
+    expect(gameState.players[1].hand.length).toBe(2);
+  });
+
+  test('handleTrick awards points and moves to round over when hands are empty', () => {
+    gameState.phase = 'CLEANUP';
+    gameState.trumpSuit = 'Spades';
+    gameState.players = gameState.players.slice(0, 2);
+    gameState.players[0].isIn = true;
+    gameState.players[1].isIn = true;
+    gameState.players[0].hand = [];
+    gameState.players[1].hand = [];
+    gameState.players[0].tricksWon = 0;
+    gameState.players[1].tricksWon = 0;
+    gameState.table = [
+      { card: card('A', 'Hearts', 14), playerIndex: 0 },
+      { card: card('K', 'Hearts', 13), playerIndex: 1 }
+    ];
+
+    const result = Engine.handleTrick(gameState);
+
+    expect(result.success).toBe(true);
+    expect(gameState.phase).toBe('ROUND_OVER');
+    expect(gameState.players[0].score).toBe(1);
+    expect(gameState.players[1].score).toBe(-5);
+  });
+
+  test('handleTrick moves to game over when a player reaches 15 points', () => {
+    gameState.phase = 'CLEANUP';
+    gameState.trumpSuit = 'Spades';
+    gameState.players = gameState.players.slice(0, 2);
+    gameState.players[0].score = 14;
+    gameState.players[0].isIn = true;
+    gameState.players[1].isIn = true;
+    gameState.players[0].hand = [];
+    gameState.players[1].hand = [];
+    gameState.players[0].tricksWon = 0;
+    gameState.players[1].tricksWon = 0;
+    gameState.table = [
+      { card: card('A', 'Hearts', 14), playerIndex: 0 },
+      { card: card('K', 'Hearts', 13), playerIndex: 1 }
+    ];
+
+    const result = Engine.handleTrick(gameState);
+
+    expect(result.success).toBe(true);
+    expect(gameState.phase).toBe('GAME_OVER');
+    expect(gameState.winner).toBe(gameState.players[0]);
   });
 
   test('Players can win with 15+ points', () => {

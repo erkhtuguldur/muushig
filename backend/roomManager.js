@@ -286,6 +286,7 @@ class RoomManager {
 
 export const roomManager = new RoomManager();
 
-setInterval(() => {
+const cleanupInterval = setInterval(() => {
     roomManager.cleanupRooms();
 }, 5 * 60 * 1000);
+cleanupInterval.unref?.();
